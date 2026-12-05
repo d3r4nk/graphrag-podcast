@@ -7,8 +7,14 @@ from config import EVALUATE_DIR
 def build_report() -> str:
     result_dir = EVALUATE_DIR / "results"
     graph = json.loads((result_dir / "graph_stats.json").read_text(encoding="utf-8"))
-    aggregate = json.loads((result_dir / "aggregate.json").read_text(encoding="utf-8"))
+    aggregate_path = result_dir / "aggregate.json"
+    aggregate = (
+        json.loads(aggregate_path.read_text(encoding="utf-8"))
+        if aggregate_path.exists()
+        else None
+    )
     reference = json.loads((EVALUATE_DIR / "paper_reference.json").read_text(encoding="utf-8"))
+    aggregate_data = aggregate or {}
     indexing_wall_seconds = graph.get(
         "total_indexing_wall_seconds", graph.get("elapsed_seconds", "chưa có")
     )
@@ -25,7 +31,11 @@ def build_report() -> str:
         "| Dữ liệu | Podcast BenchmarkQED, tiếng Anh | Podcast và news |",
         "| Mô hình sinh | qwen2.5:3b cục bộ | GPT-4 trong nghiên cứu gốc |",
         "| Giám khảo | Copilot agent cùng phiên với người dựng hệ thống | GPT-4 |",
-        "| Số câu hỏi | 30, tự lọc, chưa được người duyệt | 125 mỗi tập |",
+        (
+            "| Số câu hỏi | 30, tự lọc, chưa được người duyệt | 125 mỗi tập |"
+            if aggregate is not None
+            else "| Số câu hỏi | Chưa tạo được bộ câu hỏi hợp lệ | 125 mỗi tập |"
+        ),
         "| Findings | Từ 1 đến 5 theo cộng đồng | Thiết lập bài báo |",
         "",
         "## Bảng đồ thị tương đương Bảng 2",
@@ -46,7 +56,7 @@ def build_report() -> str:
         "| So sánh | Tiêu chí | Trái thắng | Phải thắng | Hoà | Tỉ lệ thắng trái | p Holm |",
         "|---|---|---:|---:|---:|---:|---:|",
     ])
-    for comparison, record in aggregate.get("comparisons", {}).items():
+    for comparison, record in aggregate_data.get("comparisons", {}).items():
         for criterion, metric in record["criteria"].items():
             lines.append(
                 f"| {comparison} | {criterion} | {metric['left_wins']} | "
@@ -78,9 +88,9 @@ def build_report() -> str:
         (name for name in graph.get("levels", {}) if name.startswith("C")),
         key=lambda value: int(value[1:]),
     ):
-        comparison = aggregate.get("comparisons", {}).get(f"ss_vs_{level.lower()}")
+        comparison = aggregate_data.get("comparisons", {}).get(f"ss_vs_{level.lower()}")
         if comparison is None:
-            comparison = aggregate.get("comparisons", {}).get(f"{level.lower()}_vs_ss")
+            comparison = aggregate_data.get("comparisons", {}).get(f"{level.lower()}_vs_ss")
         for criterion in ("comprehensiveness", "diversity"):
             metric = comparison.get("criteria", {}).get(criterion) if comparison else None
             group_rate = (
@@ -104,14 +114,23 @@ def build_report() -> str:
         f"Số liệu tham chiếu bài báo verified={str(reference.get('verified', False)).lower()}. "
         "Các giá trị sao chép từ bản tóm tắt chưa được kiểm tra với PDF, không dùng làm kết luận.",
         "",
-        f"Số cặp hoán đổi: {aggregate['swapped_pair_count']}. "
-        f"Độ nhất quán theo tiêu chí: {aggregate['swap_consistency']}.",
+        (
+            f"Số cặp hoán đổi: {aggregate['swapped_pair_count']}. "
+            f"Độ nhất quán theo tiêu chí: {aggregate['swap_consistency']}."
+            if aggregate is not None
+            else "Chưa chấm cặp: không có aggregate.json; tỉ lệ thắng và độ nhất quán cặp hoán đổi chưa có."
+        ),
         "",
         "Giám khảo và người dựng hệ thống là cùng một phiên agent. Việc làm mù chỉ dựa trên "
         "quy ước sử dụng công cụ; không phải bảo đảm kỹ thuật độc lập.",
         "",
-        "Mẫu 15 cặp hiệu chuẩn dành cho người dùng được tạo riêng. Chưa có điểm người chấm "
-        "nên Cohen's kappa chưa được tính.",
+        (
+            "Mẫu 15 cặp hiệu chuẩn dành cho người dùng được tạo riêng. Chưa có điểm người chấm "
+            "nên Cohen's kappa chưa được tính."
+            if aggregate is not None
+            else "Mẫu 15 cặp hiệu chuẩn chưa được tạo vì không có pending.jsonl. "
+            "Cohen's kappa chưa được tính."
+        ),
         "",
         "Hình 2 của bài báo chưa có số liệu trong nguồn hiện có. Để trống để người dùng đối chiếu PDF.",
         "",

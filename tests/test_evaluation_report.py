@@ -35,3 +35,22 @@ def test_report_renders_graph_levels_and_unverified_reference(tmp_path, monkeypa
     assert "| C0 | 2 | 40 | 0.1 |" in text
     assert "10143 giây (lượt ghi thống kê cuối: 70.0 giây)" in text
     assert "verified=false" in text
+
+
+def test_report_marks_missing_evaluation_as_not_run(tmp_path, monkeypatch):
+    evaluate_dir = tmp_path / "evaluate"
+    results = evaluate_dir / "results"
+    results.mkdir(parents=True)
+    monkeypatch.setattr(report, "EVALUATE_DIR", evaluate_dir)
+    (results / "graph_stats.json").write_text(
+        json.dumps({"levels": {}}), encoding="utf-8"
+    )
+    (evaluate_dir / "paper_reference.json").write_text(
+        json.dumps({"verified": False, "win_rate_ranges": {}}), encoding="utf-8"
+    )
+
+    text = report.build_report()
+
+    assert "Chưa tạo được bộ câu hỏi hợp lệ" in text
+    assert "không có aggregate.json" in text
+    assert "Mẫu 15 cặp hiệu chuẩn chưa được tạo vì không có pending.jsonl." in text
