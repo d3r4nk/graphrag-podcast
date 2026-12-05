@@ -10,6 +10,14 @@ ANSWER_DIR = EVALUATE_DIR / "answers"
 WORK_DIR = EVALUATE_DIR / "work"
 
 
+def _blind_context(answer: dict) -> list[dict]:
+    context = answer.get("context") or []
+    return [
+        {"text": item.get("text", "")}
+        for item in context if isinstance(item, dict) and item.get("text")
+    ]
+
+
 def _read_answers() -> dict[str, dict[str, dict]]:
     result = {}
     for path in sorted(ANSWER_DIR.glob("*.jsonl")):
@@ -55,8 +63,8 @@ def build() -> tuple[list[dict], dict]:
                 "answer_a": answer_a["text"],
                 "answer_b": answer_b["text"],
                 "_contexts": {
-                    "A": answer_a.get("context") or [],
-                    "B": answer_b.get("context") or [],
+                    "A": _blind_context(answer_a),
+                    "B": _blind_context(answer_b),
                 },
             })
             key[pair_id] = {

@@ -18,7 +18,10 @@ def test_pending_blinds_conditions_and_adds_swapped_pairs(tmp_path, monkeypatch)
     )
     for condition in ("ss", "c0", "c1"):
         rows = [
-            {"question_id": f"q{i}", "text": f"Answer text for question {i}", "context": []}
+            {
+                "question_id": f"q{i}", "text": f"Answer text for question {i}",
+                "context": [{"kind": condition, "ref_id": f"{condition}_secret", "text": "source"}],
+            }
             for i in range(30)
         ]
         (answer_dir / f"{condition}.jsonl").write_text(
@@ -34,3 +37,9 @@ def test_pending_blinds_conditions_and_adds_swapped_pairs(tmp_path, monkeypatch)
         for item in base
     )
     assert all(key[item["pair_id"]]["is_swap"] for item in swapped)
+    assert all(
+        list(context_item) == ["text"]
+        for pair in pending
+        for side in ("A", "B")
+        for context_item in pair["_contexts"][side]
+    )

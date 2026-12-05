@@ -3,6 +3,10 @@ import json
 import time
 from pathlib import Path
 
+import httpx
+import ollama
+from neo4j.exceptions import Neo4jError
+
 from backend.service import get_service
 from config import EVALUATE_DIR
 from dataclasses import asdict
@@ -35,7 +39,27 @@ def main() -> None:
                 record = cache[identity]
             else:
                 started = time.monotonic()
-                answer = service.answer(condition, question["question"])
+                answer = None
+                last_error = None
+                for attempt in range(3):
+                    try:
+                        answer = service.answer(condition, question["question"])
+                        if not answer.error:
+                            break
+                        last_error = answer.error
+                    except (
+                        ollama.ResponseError, httpx.HTTPError, Neo4jError,
+                        ConnectionError, TimeoutError, OSError, RuntimeError,
+                    ) as exc:
+                        last_error = str(exc)
+                    if attempt < 2:
+                        print(f"Thử lại {condition}/{question['question_id']}: {last_error}")
+                if answer is None:
+                    from backend.service import Answer
+
+                    answer = Answer(condition, question["question"], "", error=last_error)
+                elif last_error and answer.error:
+                    answer.error = last_error
                 record = {
                     **asdict(answer),
                     "question_id": question["question_id"],
