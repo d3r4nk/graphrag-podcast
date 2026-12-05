@@ -43,6 +43,22 @@ Chạy ứng dụng bằng `.\.venv\Scripts\python.exe -m frontend.app` hoặc `
 
 Mô hình cục bộ có thể tạo từ một đến năm findings cho mỗi cộng đồng. Đây là mức nới so với thiết lập trong bài và cần được tính đến khi diễn giải kết quả.
 
+## Neo4j và đánh giá GraphRAG
+
+`chunks_paper600.jsonl` là nguồn duy nhất để trích xuất đồ thị và làm điều kiện SS. Chạy pilot ba chunk trước, đọc ước tính thời gian rồi chỉ chạy đầy đủ khi cổng chi phí cho phép:
+
+```powershell
+.\.venv\Scripts\python.exe -m backend.indexing.pipeline
+.\.venv\Scripts\python.exe -m backend.indexing.pipeline --full
+.\.venv\Scripts\python.exe -m evaluate.generate_questions
+.\.venv\Scripts\python.exe -m evaluate.generate_answers
+.\.venv\Scripts\python.exe -m evaluate.build_pending
+```
+
+C0 là cấp cộng đồng thô nhất. Cấp nào không có trong đồ thị sẽ không xuất hiện trong dịch vụ. Bộ câu hỏi sinh tự động chưa được người duyệt. Tài liệu của bài báo trong `evaluate/paper_reference.json` giữ `verified=false` cho tới khi đối chiếu PDF.
+
+Để chấm mù, chỉ dùng `python -m evaluate.tools` và mỗi lượt lấy tối đa năm cặp. Không mở `evaluate/work/key.json`, `evaluate/answers/` hoặc `evaluate/results/` khi đang làm giám khảo. Sau khi hoàn tất, chạy các lệnh tổng hợp trong `evaluate/aggregate.py`, `evaluate/compare_with_paper.py` và `evaluate/report.py`. `evaluate/human_calibration.py` chỉ tạo mẫu để người dùng chấm tay, không tự tính Cohen's kappa.
+
 ## Thành viên
 
 | Họ tên | GitHub ID | Phần phụ trách |

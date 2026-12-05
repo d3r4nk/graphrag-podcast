@@ -1,0 +1,31 @@
+{
+  "verified": false,
+  "source": "Edge et al. (2024), arXiv:2404.16130, values copied from the supplied prompt summary",
+  "table_2": {
+    "podcast": {
+      "C0": {"communities": 34, "tokens": 26657, "ratio": 0.026},
+      "C1": {"communities": 367, "tokens": 225756, "ratio": 0.222},
+      "C2": {"communities": 969, "tokens": 565720, "ratio": 0.558},
+      "C3": {"communities": 1310, "tokens": 746100, "ratio": 0.735},
+      "TS": {"communities": 1669, "tokens": 1014611, "ratio": 1.0}
+    },
+    "news": {
+      "C0": {"communities": 55, "tokens": 39770, "ratio": 0.023},
+      "C1": {"communities": 555, "tokens": 352641, "ratio": 0.207},
+      "C2": {"communities": 1797, "tokens": 980898, "ratio": 0.574},
+      "C3": {"communities": 2142, "tokens": 1140266, "ratio": 0.668},
+      "TS": {"communities": 3197, "tokens": 1707694, "ratio": 1.0}
+    }
+  },
+  "win_rate_ranges": {
+    "podcast": {
+      "comprehensiveness": [0.72, 0.83],
+      "diversity": [0.75, 0.82]
+    },
+    "news": {
+      "comprehensiveness": [0.72, 0.80],
+      "diversity": [0.62, 0.71]
+    }
+  },
+  "figure_2": null
+}

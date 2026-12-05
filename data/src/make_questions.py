@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 import ollama
+import httpx
 
 from config import EMBED_MODEL, GEN_MODEL, OLLAMA_HOST, PROCESSED_DIR, SEED
 
@@ -73,11 +74,16 @@ def generate_questions(documents: list[dict], target: int = 60) -> list[dict]:
                 "Return only the question, with no answer.\n\nEXCERPT:\n" + sample["text"]
             )
             for attempt in range(3):
-                response = client.chat(
-                    model=GEN_MODEL,
-                    messages=[{"role": "user", "content": prompt}],
-                    options={"temperature": 0.2, "num_ctx": 8192},
-                )
+                try:
+                    response = client.chat(
+                        model=GEN_MODEL,
+                        messages=[{"role": "user", "content": prompt}],
+                        options={"temperature": 0.2, "num_ctx": 8192},
+                    )
+                except (ollama.ResponseError, httpx.HTTPError, ConnectionError, TimeoutError, OSError):
+                    if attempt == 2:
+                        raise
+                    continue
                 question = response.message.content.strip().strip('"')
                 if len(WORD.findall(question)) >= 8 and not FORBIDDEN.search(question):
                     break
