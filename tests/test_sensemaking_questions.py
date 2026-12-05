@@ -12,3 +12,8 @@ def test_sensemaking_filter_requires_cross_collection_context():
         [],
     )
     assert not valid_question(valid, [valid])
+    too_long = (
+        "How do recurring ideas across different guests connect their perspectives "
+        "on technology and society? "
+    ) * 5
+    assert not valid_question(too_long, [])

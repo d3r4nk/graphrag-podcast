@@ -27,7 +27,8 @@ WORD = re.compile(r"\b[\w'-]+\b")
 
 def valid_question(question: str, prior: list[str]) -> bool:
     value = question.strip()
-    if not value.endswith("?") or len(WORD.findall(value)) < 12:
+    word_count = len(WORD.findall(value))
+    if not value.endswith("?") or not 12 <= word_count <= 40:
         return False
     if FORBIDDEN.search(value) or not CROSS_DATASET.search(value):
         return False
@@ -122,16 +123,20 @@ def generate() -> tuple[list[dict], dict]:
             accepted = []
             for attempt in range(3):
                 prompt = (
-                    "For the user persona and research task below, create exactly two distinct "
-                    "self-contained English questions. Each question must require synthesis across "
-                    "multiple podcast interviews or recurring themes, not a single event. Do not "
-                    "write 'this episode' or refer to 'the transcript'. Return JSON with a questions "
-                    "array of objects, each containing question.\nPERSONA:\n"
+                    "For the user persona and research task below, create exactly two concise, "
+                    "self-contained English questions (12 to 40 words each) that are answerable "
+                    "from the podcast interview content. Require synthesis across recurring themes "
+                    "or multiple interviews, not a single event. Avoid future predictions, exact "
+                    "frequency/count requests, and external facts. Make the two questions meaningfully "
+                    "different in analytic angle, and avoid repeating any prior question listed below. "
+                    "Do not write 'this episode' or refer to 'the transcript'. Return JSON with a "
+                    "questions array of objects, each containing question.\nPERSONA:\n"
                     + json.dumps(persona, ensure_ascii=False)
                     + "\nTASK:\n" + json.dumps(task, ensure_ascii=False)
+                    + "\nPRIOR QUESTIONS:\n" + json.dumps(prior + accepted, ensure_ascii=False)
                 )
                 candidates = generator.json_call(
-                    prompt, f"questions:{task_id}:{attempt}", "questions", 2
+                    prompt, f"questions:v2:{task_id}:{attempt}", "questions", 2
                 )
                 for candidate in candidates:
                     question = str(candidate.get("question", "")).strip()
