@@ -127,6 +127,27 @@ def _read_graph_data(extractions: list[dict]) -> dict:
     }
 
 
+def _report_level_stats(communities: list[dict], total_source_tokens: int) -> dict:
+    level_stats = {}
+    for community in communities:
+        level = community["level"]
+        record = level_stats.setdefault(level, {"communities": 0, "report_tokens": 0})
+        record["communities"] += 1
+        report_text = " ".join(
+            [
+                str(community.get("title", "")),
+                str(community.get("summary", "")),
+                json.dumps(community.get("findings", []), ensure_ascii=False),
+            ]
+        )
+        record["report_tokens"] += count_tokens(report_text)
+    for record in level_stats.values():
+        record["ratio_to_source_tokens"] = (
+            record["report_tokens"] / total_source_tokens if total_source_tokens else 0
+        )
+    return level_stats
+
+
 def run_pilot(chunks: list[dict], docs: list[dict]) -> dict:
     start = time.monotonic()
     pilot = chunks[:3]
@@ -210,24 +231,8 @@ def run_full(chunks: list[dict], docs: list[dict]) -> dict:
         )[0]
     finally:
         db.close()
-    level_stats = {}
     total_source_tokens = sum(chunk["n_tokens"] for chunk in chunks)
-    for community in communities:
-        level = f"C{community['level']}"
-        record = level_stats.setdefault(level, {"communities": 0, "report_tokens": 0})
-        record["communities"] += 1
-        report_text = " ".join(
-            [
-                str(community.get("title", "")),
-                str(community.get("summary", "")),
-                json.dumps(community.get("findings", []), ensure_ascii=False),
-            ]
-        )
-        record["report_tokens"] += count_tokens(report_text)
-    for record in level_stats.values():
-        record["ratio_to_source_tokens"] = (
-            record["report_tokens"] / total_source_tokens if total_source_tokens else 0
-        )
+    level_stats = _report_level_stats(communities, total_source_tokens)
     stats = {
         **graph_data["stats"],
         "neo4j_nodes": db_stats["nodes"],
