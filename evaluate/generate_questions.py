@@ -8,6 +8,7 @@ from pathlib import Path
 import ollama
 import httpx
 
+from backend.graphdb import GraphDB
 from config import GEN_MODEL, NUM_CTX, OLLAMA_HOST, SEED
 from backend.indexing.validators import decode_json_object
 
@@ -89,10 +90,23 @@ class QuestionGenerator:
         return last_items
 
 
+def load_topics() -> list[str]:
+    db = GraphDB()
+    try:
+        rows = db.execute(
+            "MATCH (e:Entity) RETURN e.name AS topic "
+            "ORDER BY e.mentions DESC, topic LIMIT 40"
+        )
+    finally:
+        db.close()
+    return [row["topic"] for row in rows]
+
+
 def generate() -> tuple[list[dict], dict]:
     generator = QuestionGenerator()
+    topics = load_topics()
     personas = generator.json_call(
-        "You are designing sensemaking research questions for a collection of 70 English "
+        "You are designing sensemaking research questions for a selected collection of English "
         "technology podcast interviews. Create exactly five distinct plausible user personas. "
         "Return JSON with a personas array. Each object has persona_id, role, and goals.",
         "personas", "personas", 5,
@@ -108,13 +122,15 @@ def generate() -> tuple[list[dict], dict]:
             "from what speakers say in the supplied podcast interview transcripts. Each task must "
             "synthesize multiple interviews or recurring themes. Do not ask for surveys, audience "
             "engagement, external research, financial metrics, exact frequency counts, time trends, "
-            "or future predictions. Make each task meaningfully different from the prior tasks and "
+            "or future predictions. Use the supplied extracted topic names as hints, not verified "
+            "claims, and do not invent unsupported topics. Make each task meaningfully different from the prior tasks and "
             "from the other tasks for this persona. Return JSON with a tasks array; each object has "
             "task_id and task.\nPERSONA:\n" + json.dumps(persona, ensure_ascii=False)
             + "\nPRIOR TASKS:\n" + json.dumps(prior_tasks, ensure_ascii=False)
+            + "\nEXTRACTED TOPICS:\n" + json.dumps(topics, ensure_ascii=False)
         )
         tasks = generator.json_call(
-            prompt, f"tasks:v2:{persona_id}", "tasks", 3
+            prompt, f"tasks:v3:{persona_id}", "tasks", 3
         )
         if len(tasks) != 3:
             raise RuntimeError(f"Persona {persona_id} chỉ có {len(tasks)} tác vụ hợp lệ")
@@ -140,9 +156,10 @@ def generate() -> tuple[list[dict], dict]:
                     + json.dumps(persona, ensure_ascii=False)
                     + "\nTASK:\n" + json.dumps(task, ensure_ascii=False)
                     + "\nPRIOR QUESTIONS:\n" + json.dumps(prior + accepted, ensure_ascii=False)
+                    + "\nEXTRACTED TOPICS:\n" + json.dumps(topics, ensure_ascii=False)
                 )
                 candidates = generator.json_call(
-                    prompt, f"questions:v3:{task_id}:{attempt}", "questions", 2
+                    prompt, f"questions:v4:{task_id}:{attempt}", "questions", 2
                 )
                 for candidate in candidates:
                     question = str(candidate.get("question", "")).strip()
@@ -171,6 +188,7 @@ def generate() -> tuple[list[dict], dict]:
         "llm_calls": generator.calls,
         "seconds": generator.seconds,
         "low_quality_outputs": generator.low_quality,
+        "topic_count": len(topics),
     }
 
 
