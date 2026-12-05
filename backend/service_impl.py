@@ -1,6 +1,7 @@
 import re
 import time
 import json
+import random
 
 import ollama
 import httpx
@@ -8,7 +9,7 @@ from neo4j.exceptions import Neo4jError
 
 from backend.graphdb import GraphDB
 from backend.service import Answer, ContextItem
-from config import EMBED_MODEL, ENABLE_TS, GEN_MODEL, NUM_CTX, OLLAMA_HOST
+from config import EMBED_MODEL, ENABLE_TS, GEN_MODEL, NUM_CTX, OLLAMA_HOST, SEED
 from data.src.tokens import count_tokens
 
 _SYSTEM = (
@@ -96,6 +97,8 @@ class GraphRAGService:
 
     def _map_reduce(self, question: str, items: list[dict], kind: str) -> tuple[str, list[ContextItem], int, int]:
         prompt_budget = max(1000, NUM_CTX - 1800)
+        items = list(items)
+        random.Random(SEED).shuffle(items)
         groups: list[list[dict]] = []
         current: list[dict] = []
         current_tokens = 0

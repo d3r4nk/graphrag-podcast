@@ -17,6 +17,9 @@ def test_hierarchy_links_each_child_and_isolates_are_grouped():
         graph, ["isolated_1", "isolated_2"], max_levels=4
     )
     by_id = {item["community_id"]: item for item in communities}
+    root_count = sum(item["parent_id"] is None for item in communities)
+    child_count = sum(item["parent_id"] is not None for item in communities)
+    assert child_count == len(communities) - root_count
     for item in communities:
         if item["parent_id"]:
             assert item["parent_id"] in by_id
