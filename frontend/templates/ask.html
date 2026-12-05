@@ -1,13 +1,49 @@
 <!doctype html>
 <html lang="vi"><meta charset="utf-8"><title>Hỏi đáp</title><body>
 <h1>Hỏi đáp</h1><a href="/">Trang chủ</a>
-<form method="post">
+<form id="askForm" method="post">
 <label>Câu hỏi <textarea name="question" required>{{ question }}</textarea></label>
 <fieldset><legend>Điều kiện</legend>
 {% for condition in conditions %}<label><input type="checkbox" name="conditions" value="{{ condition }}" {% if condition in ['ss', 'c0', 'c1', 'c2'] %}checked{% endif %}>{{ condition }}</label>{% endfor %}
-</fieldset><button type="submit">Gửi</button></form>
-{% for answer in answers %}<section><h2>{{ answer.condition }}</h2>
+</fieldset><button id="submitButton" type="submit">Gửi</button><button id="cancelButton" type="button" disabled>Huỷ</button>
+<p id="requestStatus" role="status"></p></form>
+<div id="results">{% for answer in answers %}<section><h2>{{ answer.condition }}</h2>
 {% if answer.error %}<p role="alert">{{ answer.error }}</p>{% else %}<p>{{ answer.text }}</p>{% endif %}
 <p>Token ngữ cảnh: {{ answer.ctx_tokens }}, lượt gọi: {{ answer.llm_calls }}, giây: {{ answer.seconds }}</p>
 <details><summary>Đoạn ngữ cảnh đã dùng</summary>{% for item in answer.context or [] %}<pre>{{ item.text }}</pre>{% endfor %}</details>
-</section>{% endfor %}</body></html>
+</section>{% endfor %}</div>
+<script>
+const form = document.getElementById("askForm");
+const statusNode = document.getElementById("requestStatus");
+const cancelButton = document.getElementById("cancelButton");
+let controller;
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120000);
+  cancelButton.disabled = false;
+  statusNode.textContent = "Đang xử lý câu hỏi...";
+  try {
+    const response = await fetch("/ask", {
+      method: "POST",
+      body: new FormData(form),
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error(`Lỗi HTTP ${response.status}`);
+    const html = await response.text();
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    document.getElementById("results").innerHTML =
+      parsed.getElementById("results").innerHTML;
+    statusNode.textContent = "Đã nhận câu trả lời.";
+  } catch (error) {
+    statusNode.textContent = error.name === "AbortError"
+      ? "Yêu cầu đã bị huỷ hoặc vượt quá 120 giây."
+      : `Không thể hoàn tất yêu cầu: ${error.message}`;
+  } finally {
+    clearTimeout(timer);
+    cancelButton.disabled = true;
+    controller = undefined;
+  }
+});
+cancelButton.addEventListener("click", () => controller?.abort());
+</script></body></html>

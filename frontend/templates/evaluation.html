@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Đánh giá</title><body>
+<h1>Kết quả đánh giá</h1><a href="/">Trang chủ</a>
+{% if report_html %}<main>{{ report_html|safe }}</main>{% else %}
+<p>Chưa có báo cáo kết quả. Chạy các công cụ tổng hợp sau khi hoàn tất chấm.</p>{% endif %}
+</body></html>

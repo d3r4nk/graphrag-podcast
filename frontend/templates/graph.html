@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Đồ thị</title><body>
+<h1>Đồ thị tri thức</h1><a href="/">Trang chủ</a>
+<h2>Nút</h2><table><tr><th>Loại</th><th>Số lượng</th></tr>
+{% for row in counts %}<tr><td>{{ row.label }}</td><td>{{ row.count }}</td></tr>{% endfor %}</table>
+<p>Số cạnh: {{ relationship_count }}</p>
+<h2>Cộng đồng theo cấp</h2><table><tr><th>Cấp</th><th>Số cộng đồng</th></tr>
+{% for row in levels %}<tr><td>C{{ row.level }}</td><td>{{ row.count }}</td></tr>{% endfor %}</table>
+{% if stats %}<pre>{{ stats }}</pre>{% endif %}
+<h2>Tìm thực thể</h2><form><input name="q" value="{{ search_term }}"><button>Tìm</button></form>
+<ul>{% for row in entities %}<li>{{ row.name }} ({{ row.type }}) {{ row.relationship }} {{ row.related }}</li>{% endfor %}</ul>
+<h2>Báo cáo cộng đồng</h2><ul>{% for row in communities %}<li>
+<a href="/graph?community={{ row.community_id }}">C{{ row.level }} {{ row.title }}</a>: {{ row.summary }}
+</li>{% endfor %}</ul>
+{% if selected_community %}<h2>Đồ thị con, tối đa 150 nút</h2>
+<svg viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Đồ thị thực thể">
+{% for edge in graph_edges %}
+{% set source = (graph_nodes|selectattr('id','equalto',edge.source)|first) %}
+{% set target = (graph_nodes|selectattr('id','equalto',edge.target)|first) %}
+{% if source and target %}<line x1="{{ source.x }}" y1="{{ source.y }}" x2="{{ target.x }}" y2="{{ target.y }}" stroke="#aab" />{% endif %}
+{% endfor %}
+{% for node in graph_nodes %}<circle cx="{{ node.x }}" cy="{{ node.y }}" r="5" fill="#2878b5" />
+<text x="{{ node.x + 7 }}" y="{{ node.y }}" font-size="7">{{ node.name }}</text>{% endfor %}
+</svg>{% endif %}
+</body></html>
