@@ -100,19 +100,25 @@ def generate() -> tuple[list[dict], dict]:
     if len(personas) != 5:
         raise RuntimeError(f"Sinh được {len(personas)} persona, cần đúng 5")
     task_groups = []
+    prior_tasks = []
     for persona in personas:
         persona_id = str(persona.get("persona_id", f"persona_{len(task_groups)+1}"))
         prompt = (
-            "For this podcast data researcher persona, create exactly three distinct research "
-            "tasks that require synthesizing patterns across the entire podcast collection, not "
-            "recalling one episode or one isolated event. Return JSON with a tasks array; each "
-            "object has task_id and task.\nPERSONA:\n" + json.dumps(persona, ensure_ascii=False)
+            "For this persona, create exactly three distinct research tasks answerable solely "
+            "from what speakers say in the supplied podcast interview transcripts. Each task must "
+            "synthesize multiple interviews or recurring themes. Do not ask for surveys, audience "
+            "engagement, external research, financial metrics, exact frequency counts, time trends, "
+            "or future predictions. Make each task meaningfully different from the prior tasks and "
+            "from the other tasks for this persona. Return JSON with a tasks array; each object has "
+            "task_id and task.\nPERSONA:\n" + json.dumps(persona, ensure_ascii=False)
+            + "\nPRIOR TASKS:\n" + json.dumps(prior_tasks, ensure_ascii=False)
         )
         tasks = generator.json_call(
-            prompt, f"tasks:{persona_id}", "tasks", 3
+            prompt, f"tasks:v2:{persona_id}", "tasks", 3
         )
         if len(tasks) != 3:
             raise RuntimeError(f"Persona {persona_id} chỉ có {len(tasks)} tác vụ hợp lệ")
+        prior_tasks.extend(str(task.get("task", "")) for task in tasks)
         task_groups.append((persona, tasks))
     output = []
     prior = []
@@ -136,7 +142,7 @@ def generate() -> tuple[list[dict], dict]:
                     + "\nPRIOR QUESTIONS:\n" + json.dumps(prior + accepted, ensure_ascii=False)
                 )
                 candidates = generator.json_call(
-                    prompt, f"questions:v2:{task_id}:{attempt}", "questions", 2
+                    prompt, f"questions:v3:{task_id}:{attempt}", "questions", 2
                 )
                 for candidate in candidates:
                     question = str(candidate.get("question", "")).strip()
