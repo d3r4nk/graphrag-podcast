@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Hỏi đáp</title><body>
+<h1>Hỏi đáp</h1><a href="/">Trang chủ</a>
+<form method="post">
+<label>Câu hỏi <textarea name="question" required>{{ question }}</textarea></label>
+<fieldset><legend>Điều kiện</legend>
+{% for condition in conditions %}<label><input type="checkbox" name="conditions" value="{{ condition }}" {% if condition in ['ss', 'c0', 'c1', 'c2'] %}checked{% endif %}>{{ condition }}</label>{% endfor %}
+</fieldset><button type="submit">Gửi</button></form>
+{% for answer in answers %}<section><h2>{{ answer.condition }}</h2>
+{% if answer.error %}<p role="alert">{{ answer.error }}</p>{% else %}<p>{{ answer.text }}</p>{% endif %}
+<p>Token ngữ cảnh: {{ answer.ctx_tokens }}, lượt gọi: {{ answer.llm_calls }}, giây: {{ answer.seconds }}</p>
+<details><summary>Đoạn ngữ cảnh đã dùng</summary>{% for item in answer.context or [] %}<pre>{{ item.text }}</pre>{% endfor %}</details>
+</section>{% endfor %}</body></html>

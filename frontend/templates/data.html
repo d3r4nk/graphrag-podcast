@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Dữ liệu</title><body>
+<h1>Dữ liệu podcast</h1><a href="/">Trang chủ</a>
+{% if stats %}<pre>{{ stats }}</pre>{% else %}<p>Chưa có thống kê EDA.</p>{% endif %}
+<ul>{% for document in documents %}<li>{{ document.doc_id }}: {{ document.title }} ({{ document.n_chars }} ký tự)</li>{% endfor %}</ul>
+</body></html>

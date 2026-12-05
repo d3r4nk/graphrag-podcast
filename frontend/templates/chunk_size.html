@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><title>Chunk size</title><body>
+<h1>Đánh giá chunk size</h1><a href="/">Trang chủ</a>
+{% if selection %}<p>Đã chọn {{ selection.selected_size }} token. {{ selection.selection_note }}</p>
+<p>Hit@{{ selection.k }}={{ selection.hit_at_k }}, MRR@{{ selection.k }}={{ selection.mrr_at_k }}</p>
+<p>Câu hỏi đã được người duyệt: {{ selection.reviewed_rate }}</p>
+{% else %}<p>Chưa có kết quả đánh giá.</p>{% endif %}
+{% if results %}<pre>{{ results }}</pre>{% endif %}
+</body></html>
