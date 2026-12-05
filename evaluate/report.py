@@ -104,6 +104,9 @@ def build_report() -> str:
         "Giám khảo và người dựng hệ thống là cùng một phiên agent. Việc làm mù chỉ dựa trên "
         "quy ước sử dụng công cụ; không phải bảo đảm kỹ thuật độc lập.",
         "",
+        "Mẫu 15 cặp hiệu chuẩn dành cho người dùng được tạo riêng. Chưa có điểm người chấm "
+        "nên Cohen's kappa chưa được tính.",
+        "",
         "Hình 2 của bài báo chưa có số liệu trong nguồn hiện có. Để trống để người dùng đối chiếu PDF.",
         "",
         "Diễn giải chỉ mô tả số liệu đã đo. Mọi giải thích nguyên nhân là suy luận, không phải kết quả đo.",

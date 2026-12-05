@@ -135,7 +135,7 @@ def run_pilot(chunks: list[dict], docs: list[dict]) -> dict:
     communities, report_stats = generate_reports(graph_data)
     graph_data["communities"] = communities
     pilot_embed_start = time.monotonic()
-    embed_chunks(pilot)
+    _, pilot_embedding_calls = embed_chunks(pilot)
     embed_seconds = time.monotonic() - pilot_embed_start
     total_seconds = time.monotonic() - start
     report_count_per_chunk = report_stats["report_count"] / max(1, len(pilot))
@@ -168,6 +168,8 @@ def run_pilot(chunks: list[dict], docs: list[dict]) -> dict:
         "estimated_seconds_expected": expected_total_calls * mean_call_seconds + embedding_estimate,
         "estimated_seconds_worst": expected_worst * mean_call_seconds + embedding_estimate,
         "embedding_seconds_estimate": embedding_estimate,
+        "embedding_calls_measured": pilot_embedding_calls,
+        "embedding_calls_expected": math.ceil(len(chunks) / 16),
         "pilot_entities": graph_data["stats"]["entity_count"],
         "pilot_communities_reported": report_stats["report_count"],
         "formula": (
@@ -185,17 +187,23 @@ def run_full(chunks: list[dict], docs: list[dict]) -> dict:
     graph_data = _read_graph_data(extractions)
     communities, report_stats = generate_reports(graph_data)
     graph_data["communities"] = communities
-    vectors = embed_chunks(chunks)
+    vectors, embedding_calls = embed_chunks(chunks)
     graph_data["extractions"] = extractions
     db = GraphDB()
     try:
         db.verify_connectivity()
         _persist_graph(db, docs, chunks, vectors, graph_data)
-        index_result = db.execute(
-            "SHOW INDEXES YIELD name, state WHERE name = 'chunk_embedding_index' RETURN state"
-        )
-        if index_result and index_result[0]["state"] != "ONLINE":
-            raise RuntimeError(f"Vector index chưa ONLINE: {index_result}")
+        deadline = time.monotonic() + 180
+        while True:
+            index_result = db.execute(
+                "SHOW INDEXES YIELD name, state WHERE name = 'chunk_embedding_index' "
+                "RETURN state"
+            )
+            if index_result and index_result[0]["state"] == "ONLINE":
+                break
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"Vector index chưa ONLINE sau 180 giây: {index_result}")
+            time.sleep(3)
         db_stats = db.execute(
             "MATCH (n) OPTIONAL MATCH (n)-[r]->() "
             "RETURN count(DISTINCT n) AS nodes, count(r) AS relationships"
@@ -205,12 +213,17 @@ def run_full(chunks: list[dict], docs: list[dict]) -> dict:
     level_stats = {}
     total_source_tokens = sum(chunk["n_tokens"] for chunk in chunks)
     for community in communities:
-        level = community["level"]
+        level = f"C{community['level']}"
         record = level_stats.setdefault(level, {"communities": 0, "report_tokens": 0})
         record["communities"] += 1
-        record["report_tokens"] += count_tokens(
-            str(community.get("title", "")) + " " + str(community.get("summary", ""))
+        report_text = " ".join(
+            [
+                str(community.get("title", "")),
+                str(community.get("summary", "")),
+                json.dumps(community.get("findings", []), ensure_ascii=False),
+            ]
         )
+        record["report_tokens"] += count_tokens(report_text)
     for record in level_stats.values():
         record["ratio_to_source_tokens"] = (
             record["report_tokens"] / total_source_tokens if total_source_tokens else 0
@@ -230,6 +243,12 @@ def run_full(chunks: list[dict], docs: list[dict]) -> dict:
         "extract_llm_calls": sum(item["llm_calls"] for item in extractions),
         "report_llm_calls": report_stats["llm_calls"],
         "llm_calls": sum(item["llm_calls"] for item in extractions) + report_stats["llm_calls"],
+        "embedding_model_calls": embedding_calls,
+        "total_model_calls": (
+            sum(item["llm_calls"] for item in extractions)
+            + report_stats["llm_calls"]
+            + embedding_calls
+        ),
         "low_quality_extractions": sum(bool(item.get("low_quality")) for item in extractions),
         "low_quality_reports": report_stats["low_quality_count"],
         "elapsed_seconds": time.monotonic() - started,

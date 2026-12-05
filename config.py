@@ -21,6 +21,7 @@ SEED = int(os.getenv("SEED", "42"))
 ENABLE_TS = os.getenv("ENABLE_TS", "0") == "1"
 USE_FAKE_SERVICE = os.getenv("USE_FAKE_SERVICE", "0") == "1"
 MAX_LEVELS = int(os.getenv("MAX_LEVELS", "4"))
+PORT = int(os.getenv("PORT", "5000"))
 
 DATA_DIR = ROOT_DIR / "data"
 PROCESSED_DIR = DATA_DIR / "processed"

@@ -1,5 +1,9 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8"><title>Hỏi đáp</title><body>
+<html lang="vi"><meta charset="utf-8"><title>Hỏi đáp</title><style>
+#results { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; }
+#results section { border:1px solid #ccd3da; border-radius:8px; padding:1rem; overflow-wrap:anywhere; }
+textarea { display:block; min-width: min(80vw, 700px); min-height: 5rem; }
+</style><body>
 <h1>Hỏi đáp</h1><a href="/">Trang chủ</a>
 <form id="askForm" method="post">
 <label>Câu hỏi <textarea name="question" required>{{ question }}</textarea></label>

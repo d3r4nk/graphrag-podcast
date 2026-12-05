@@ -1,10 +1,9 @@
 import json
-import os
 
 from flask import Flask, render_template, request
 
-from backend.service import get_service
-from config import EDA_DIR, PROCESSED_DIR
+from backend.service import Answer, get_service
+from config import EDA_DIR, PORT, PROCESSED_DIR
 
 
 def create_app(service=None) -> Flask:
@@ -44,12 +43,13 @@ def create_app(service=None) -> Flask:
             requested = request.form.getlist("conditions")
             for condition in requested:
                 if condition not in conditions:
+                    answers.append(
+                        Answer(condition, question, "", error="Điều kiện chưa khả dụng")
+                    )
                     continue
                 try:
                     answers.append(service_impl.answer(condition, question))
                 except (ConnectionError, OSError, RuntimeError, TimeoutError, ValueError) as exc:
-                    from backend.service import Answer
-
                     answers.append(Answer(condition, question, "", error=str(exc)))
         return render_template(
             "ask.html", conditions=conditions, answers=answers, question=question
@@ -160,4 +160,4 @@ def app(environ, start_response):
 
 
 if __name__ == "__main__":
-    create_app().run(debug=True, port=int(os.environ.get("PORT", "5000")))
+    create_app().run(debug=True, port=PORT)

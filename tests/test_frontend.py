@@ -30,3 +30,9 @@ def test_frontend_pages_use_fake_service(monkeypatch):
     )
     assert response.status_code == 200
     assert b"Example response" in response.data
+
+    invalid_response = client.post(
+        "/ask", data={"question": "test", "conditions": ["unknown"]}
+    )
+    assert invalid_response.status_code == 200
+    assert "Điều kiện chưa khả dụng".encode() in invalid_response.data

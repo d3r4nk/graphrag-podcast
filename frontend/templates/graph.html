@@ -6,7 +6,13 @@
 <p>Số cạnh: {{ relationship_count }}</p>
 <h2>Cộng đồng theo cấp</h2><table><tr><th>Cấp</th><th>Số cộng đồng</th></tr>
 {% for row in levels %}<tr><td>C{{ row.level }}</td><td>{{ row.count }}</td></tr>{% endfor %}</table>
-{% if stats %}<pre>{{ stats }}</pre>{% endif %}
+{% if stats %}<h2>Bảng thống kê tương đương Bảng 2</h2>
+<table><tr><th>Cấp</th><th>Cộng đồng</th><th>Token báo cáo</th><th>Tỉ lệ trên TS</th></tr>
+{% for level, row in stats.levels.items() %}
+<tr><td>{{ level }}</td><td>{{ row.communities }}</td><td>{{ row.report_tokens }}</td>
+<td>{{ row.ratio_to_source_tokens }}</td></tr>{% endfor %}</table>
+<p>Thực thể cô lập: {{ stats.isolated_entity_count }}, low_quality trích xuất: {{ stats.low_quality_extractions }}, low_quality báo cáo: {{ stats.low_quality_reports }}</p>
+{% endif %}
 <h2>Tìm thực thể</h2><form><input name="q" value="{{ search_term }}"><button>Tìm</button></form>
 <ul>{% for row in entities %}<li>{{ row.name }} ({{ row.type }}) {{ row.relationship }} {{ row.related }}</li>{% endfor %}</ul>
 <h2>Báo cáo cộng đồng</h2><ul>{% for row in communities %}<li>
