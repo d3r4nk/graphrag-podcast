@@ -72,6 +72,7 @@ def _persist_graph(db: GraphDB, docs: list[dict], chunks: list[dict], vectors: l
             "MATCH (e:Entity {entity_id: row.entity_id}) MERGE (c)-[:MENTIONS]->(e)",
             {"rows": mention_rows},
         )
+    db.execute_write("MATCH (c:Community) DETACH DELETE c")
     community_rows = [
         {
             **{key: value for key, value in item.items() if key != "findings"},
