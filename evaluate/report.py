@@ -9,6 +9,12 @@ def build_report() -> str:
     graph = json.loads((result_dir / "graph_stats.json").read_text(encoding="utf-8"))
     aggregate = json.loads((result_dir / "aggregate.json").read_text(encoding="utf-8"))
     reference = json.loads((EVALUATE_DIR / "paper_reference.json").read_text(encoding="utf-8"))
+    indexing_wall_seconds = graph.get(
+        "total_indexing_wall_seconds", graph.get("elapsed_seconds", "chưa có")
+    )
+    final_attempt_seconds = graph.get(
+        "final_cached_attempt_seconds", graph.get("elapsed_seconds", "chưa có")
+    )
     lines = [
         "# Báo cáo đánh giá GraphRAG",
         "",
@@ -60,8 +66,8 @@ def build_report() -> str:
         f"{graph.get('valid_relationships', 'chưa có')}.",
         f"LLM calls: {graph.get('llm_calls', 'chưa có')}, low_quality trích xuất: "
         f"{graph.get('low_quality_extractions', 'chưa có')}, low_quality báo cáo: "
-        f"{graph.get('low_quality_reports', 'chưa có')}, thời gian lập chỉ mục: "
-        f"{graph.get('elapsed_seconds', 'chưa có')} giây.",
+        f"{graph.get('low_quality_reports', 'chưa có')}, thời gian toàn pha lập chỉ mục: "
+        f"{indexing_wall_seconds} giây (lượt ghi thống kê cuối: {final_attempt_seconds} giây).",
         "",
         "## Đối chiếu tỉ lệ thắng với khoảng bài báo",
         "",

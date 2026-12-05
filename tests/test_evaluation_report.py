@@ -19,6 +19,9 @@ def test_report_renders_graph_levels_and_unverified_reference(tmp_path, monkeypa
         },
         "neo4j_nodes": 10,
         "neo4j_relationships": 8,
+        "elapsed_seconds": 70.0,
+        "total_indexing_wall_seconds": 10143,
+        "final_cached_attempt_seconds": 70.0,
     }
     aggregate = {"comparisons": {}, "swapped_pair_count": 0, "swap_consistency": {}}
     reference = {"verified": False, "win_rate_ranges": {"podcast": {}}}
@@ -30,4 +33,5 @@ def test_report_renders_graph_levels_and_unverified_reference(tmp_path, monkeypa
 
     text = report.build_report()
     assert "| C0 | 2 | 40 | 0.1 |" in text
+    assert "10143 giây (lượt ghi thống kê cuối: 70.0 giây)" in text
     assert "verified=false" in text
