@@ -30,7 +30,11 @@ def build_report() -> str:
         "|---|---|---|",
         "| Dữ liệu | Podcast BenchmarkQED, tiếng Anh | Podcast và news |",
         "| Mô hình sinh | qwen2.5:3b cục bộ | GPT-4 trong nghiên cứu gốc |",
-        "| Giám khảo | Copilot agent cùng phiên với người dựng hệ thống | GPT-4 |",
+        (
+            "| Giám khảo | Copilot agent cùng phiên với người dựng hệ thống | GPT-4 |"
+            if aggregate is not None
+            else "| Giám khảo | Chưa chấm vì không có bộ câu hỏi/pending | GPT-4 |"
+        ),
         (
             "| Số câu hỏi | 30, tự lọc, chưa được người duyệt | 125 mỗi tập |"
             if aggregate is not None

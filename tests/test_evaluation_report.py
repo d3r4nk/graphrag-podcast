@@ -52,5 +52,6 @@ def test_report_marks_missing_evaluation_as_not_run(tmp_path, monkeypatch):
     text = report.build_report()
 
     assert "Chưa tạo được bộ câu hỏi hợp lệ" in text
+    assert "Chưa chấm vì không có bộ câu hỏi/pending" in text
     assert "không có aggregate.json" in text
     assert "Mẫu 15 cặp hiệu chuẩn chưa được tạo vì không có pending.jsonl." in text
