@@ -1,5 +1,6 @@
 import re
 import time
+import json
 
 import ollama
 import httpx
@@ -82,13 +83,16 @@ class GraphRAGService:
         return self._chat(prompt), context, 2, token_total
 
     def _communities(self, level: int) -> list[dict]:
-        return self.db.execute(
+        rows = self.db.execute(
             "MATCH (c:Community {paper_level: $level}) "
             "RETURN c.community_id AS community_id, c.title AS title, "
-            "c.summary AS summary, c.findings AS findings, c.rating AS rating "
+            "c.summary AS summary, c.findings_json AS findings_json, c.rating AS rating "
             "ORDER BY c.community_id",
             {"level": level},
         )
+        for row in rows:
+            row["findings"] = json.loads(row.pop("findings_json") or "[]")
+        return rows
 
     def _map_reduce(self, question: str, items: list[dict], kind: str) -> tuple[str, list[ContextItem], int, int]:
         prompt_budget = max(1000, NUM_CTX - 1800)

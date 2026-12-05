@@ -8,6 +8,7 @@ import httpx
 
 from backend.indexing.validators import validate_report
 from config import GEN_MODEL, NUM_CTX, OLLAMA_HOST, PROCESSED_DIR
+from data.src.tokens import count_tokens
 
 CACHE_DIR = PROCESSED_DIR / "graph_cache" / "community_reports"
 
@@ -54,6 +55,14 @@ def generate_reports(graph_data: dict) -> tuple[list[dict], dict]:
     seconds_total = 0.0
     low_quality_count = 0
     client = ollama.Client(host=OLLAMA_HOST, timeout=300)
+    entity_weights = {}
+    for relation in graph_data["relations"]:
+        entity_weights[relation["source"]] = entity_weights.get(relation["source"], 0.0) + relation["weight"]
+        entity_weights[relation["target"]] = entity_weights.get(relation["target"], 0.0) + relation["weight"]
+    community_weights = {
+        item["community_id"]: sum(entity_weights.get(member, 0.0) for member in item["members"])
+        for item in graph_data["communities"]
+    }
     communities = sorted(
         graph_data["communities"], key=lambda item: item["paper_level"], reverse=True
     )
@@ -64,19 +73,39 @@ def generate_reports(graph_data: dict) -> tuple[list[dict], dict]:
                 "type": entities[member]["type"],
                 "description": entities[member]["description"],
             }
-            for member in community["members"] if member in entities
+            for member in sorted(
+                community["members"],
+                key=lambda member: entity_weights.get(member, 0.0),
+                reverse=True,
+            ) if member in entities
         ]
-        child_reports = [
-            reports[item["community_id"]]
+        child_communities = [
+            item
             for item in graph_data["communities"]
             if item.get("parent_id") == community["community_id"]
             and item["community_id"] in reports
         ]
-        context = {
-            "level": community["level"],
-            "entities": member_context[:120],
-            "child_reports": child_reports[:40],
-        }
+        child_communities.sort(
+            key=lambda item: community_weights[item["community_id"]], reverse=True
+        )
+        context = {"level": community["level"], "entities": [], "child_reports": []}
+        budget = max(1000, NUM_CTX - 1800)
+        if child_communities:
+            for child in child_communities:
+                context["child_reports"].append({
+                    "title": reports[child["community_id"]]["title"],
+                    "summary": reports[child["community_id"]]["summary"],
+                    "findings": reports[child["community_id"]]["findings"],
+                })
+                if count_tokens(json.dumps(context, ensure_ascii=False)) > budget:
+                    context["child_reports"].pop()
+                    break
+        else:
+            for entity in member_context:
+                context["entities"].append(entity)
+                if count_tokens(json.dumps(context, ensure_ascii=False)) > budget:
+                    context["entities"].pop()
+                    break
         source = json.dumps(context, ensure_ascii=False)
         digest = _hash(community["community_id"] + source)
         cache_path = CACHE_DIR / f"{digest}.json"

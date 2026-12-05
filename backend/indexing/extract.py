@@ -87,8 +87,9 @@ def extract_chunk(client: ollama.Client, chunk: dict) -> dict:
         if entity["name"].casefold() not in known_names
     ]
     valid_names = {entity["name"].casefold() for entity in entities}
+    relation_candidates = extracted["relationships"] + additional["relationships"]
     relationships = []
-    for relation in extracted["relationships"] + additional["relationships"]:
+    for relation in relation_candidates:
         if relation["source"].casefold() in valid_names and relation["target"].casefold() in valid_names:
             relationships.append(relation)
     return {
@@ -96,6 +97,7 @@ def extract_chunk(client: ollama.Client, chunk: dict) -> dict:
         "content_hash": _chunk_hash(chunk["text"]),
         "entities": entities,
         "relationships": relationships,
+        "dropped_relationships": len(relation_candidates) - len(relationships),
         "low_quality": low1 or low2,
         "llm_calls": calls1 + calls2,
         "seconds": seconds1 + seconds2,
@@ -122,7 +124,8 @@ def extract_all(chunks: list[dict], limit: int | None = None) -> list[dict]:
         results.append(result)
         print(
             f"Extraction {index}/{len(selected)}: {chunk['chunk_id']}, "
-            f"entities={len(result['entities'])}, calls={result['llm_calls']}"
+            f"entities={len(result['entities'])}, dropped_relations="
+            f"{result.get('dropped_relationships', 0)}, calls={result['llm_calls']}"
         )
     return results
 

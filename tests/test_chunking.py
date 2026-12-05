@@ -7,8 +7,10 @@ def test_chunk_spans_cover_source_and_keep_overlap():
     assert len(chunks) > 1
     assert chunks[0].char_start == 0
     assert chunks[-1].char_end == len(text)
+    assert all(chunk.text and chunk.n_tokens <= 88 for chunk in chunks)
     for previous, current in zip(chunks, chunks[1:]):
         assert current.char_start < previous.char_end
+        assert 70 <= previous.char_end - current.char_start <= 90
         assert text[previous.char_start:previous.char_end] == previous.text
         assert text[current.char_start:current.char_end] == current.text
         assert current.index == previous.index + 1

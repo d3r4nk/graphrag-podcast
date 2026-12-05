@@ -31,7 +31,7 @@ def build_report() -> str:
         item = graph["levels"][level]
         lines.append(
             f"| {level} | {item['communities']} | {item['report_tokens']} | "
-            f"{item['ratio_to_source_tokens']:.4f} |"
+            f"{item['ratio_to_source_tokens']} |"
         )
     lines.extend([
         "",
@@ -45,7 +45,7 @@ def build_report() -> str:
             lines.append(
                 f"| {comparison} | {criterion} | {metric['left_wins']} | "
                 f"{metric['right_wins']} | {metric['ties']} | "
-                f"{metric['left_win_rate']:.3f} | {metric['p_holm']:.4f} |"
+                f"{metric['left_win_rate']} | {metric['p_holm']} |"
             )
     lines.extend([
         "",
@@ -83,7 +83,7 @@ def build_report() -> str:
                 else metric["left_win_rate"] if metric else None
             )
             paper_range = reference.get("win_rate_ranges", {}).get("podcast", {}).get(criterion)
-            rate_text = f"{group_rate:.3f}" if group_rate is not None else "chưa có"
+            rate_text = str(group_rate) if group_rate is not None else "chưa có"
             range_text = (
                 f"{paper_range[0]:.0%} đến {paper_range[1]:.0%}" if paper_range else "không có"
             )

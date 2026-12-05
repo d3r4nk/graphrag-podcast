@@ -72,12 +72,19 @@ def _persist_graph(db: GraphDB, docs: list[dict], chunks: list[dict], vectors: l
             "MATCH (e:Entity {entity_id: row.entity_id}) MERGE (c)-[:MENTIONS]->(e)",
             {"rows": mention_rows},
         )
+    community_rows = [
+        {
+            **{key: value for key, value in item.items() if key != "findings"},
+            "findings_json": json.dumps(item.get("findings", []), ensure_ascii=False),
+        }
+        for item in graph_data["communities"]
+    ]
     db.execute_write(
         "UNWIND $rows AS row MERGE (c:Community {community_id: row.community_id}) "
         "SET c.level=row.level, c.paper_level=row.paper_level, c.title=row.title, "
         "c.summary=row.summary, c.rating=row.rating, c.low_quality=row.low_quality, "
-        "c.n_entities=row.n_entities, c.findings=row.findings, c.isolated=row.isolated",
-        {"rows": graph_data["communities"]},
+        "c.n_entities=row.n_entities, c.findings_json=row.findings_json, c.isolated=row.isolated",
+        {"rows": community_rows},
     )
     membership_rows = []
     hierarchy_rows = []
@@ -217,6 +224,9 @@ def run_full(chunks: list[dict], docs: list[dict]) -> dict:
         "levels": level_stats,
         "entities_before_merge": sum(len(item.get("entities", [])) for item in extractions),
         "valid_relationships": graph_data["stats"]["relationship_count"],
+        "dropped_relationships": sum(
+            item.get("dropped_relationships", 0) for item in extractions
+        ),
         "extract_llm_calls": sum(item["llm_calls"] for item in extractions),
         "report_llm_calls": report_stats["llm_calls"],
         "llm_calls": sum(item["llm_calls"] for item in extractions) + report_stats["llm_calls"],

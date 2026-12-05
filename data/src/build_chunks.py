@@ -38,13 +38,14 @@ def write_chunks(documents: list[dict], size: int, overlap: int, output_name: st
 def main() -> None:
     parser = argparse.ArgumentParser(description="Tạo chunk paper600 và chunk đã chọn")
     parser.add_argument("--tokens", type=int, default=600)
-    parser.add_argument("--overlap", type=int, default=100)
+    parser.add_argument("--overlap", type=int, default=None)
     parser.add_argument("--size", type=int, default=None)
     parser.add_argument("--episodes", type=int, default=5)
     args = parser.parse_args()
     documents = read_documents()
+    paper_overlap = 100 if args.overlap is None else args.overlap
     paper_chunks, paper_stats = write_chunks(
-        documents, args.tokens, args.overlap, "chunks_paper600.jsonl"
+        documents, args.tokens, paper_overlap, "chunks_paper600.jsonl"
     )
     if args.size is None:
         selection_path = PROCESSED_DIR.parent / "chunk_eval" / "selection.json"
@@ -53,7 +54,11 @@ def main() -> None:
             size = int(json.loads(selection_path.read_text(encoding="utf-8"))["selected_size"])
     else:
         size = args.size
-    overlap = max(0, round(size * 0.15)) if args.size is None else args.overlap
+    overlap = (
+        args.overlap
+        if args.size is not None and args.overlap is not None
+        else max(0, round(size * 0.15))
+    )
     _, selected_stats = write_chunks(documents, size, overlap, "chunks.jsonl")
     if len(paper_chunks) > MAX_CHUNKS:
         warnings.warn(
