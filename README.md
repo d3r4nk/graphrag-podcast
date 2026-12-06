@@ -52,12 +52,17 @@ Mô hình cục bộ có thể tạo từ một đến năm findings cho mỗi c
 .\.venv\Scripts\python.exe -m backend.indexing.pipeline --full
 .\.venv\Scripts\python.exe -m evaluate.generate_questions
 .\.venv\Scripts\python.exe -m evaluate.generate_answers
-.\.venv\Scripts\python.exe -m evaluate.build_pending
 ```
 
 C0 là cấp cộng đồng thô nhất. Cấp nào không có trong đồ thị sẽ không xuất hiện trong dịch vụ. Bộ câu hỏi sinh tự động chưa được người duyệt. Tài liệu của bài báo trong `evaluate/paper_reference.json` giữ `verified=false` cho tới khi đối chiếu PDF.
 
-Để chấm mù, chỉ dùng `python -m evaluate.tools` và mỗi lượt lấy tối đa năm cặp. Không mở `evaluate/work/key.json`, `evaluate/answers/` hoặc `evaluate/results/` khi đang làm giám khảo. Sau khi hoàn tất, chạy các lệnh tổng hợp trong `evaluate/aggregate.py`, `evaluate/compare_with_paper.py` và `evaluate/report.py`. `evaluate/human_calibration.py` chỉ tạo mẫu để người dùng chấm tay, không tự tính Cohen's kappa.
+Đánh giá hiện tại chỉ gồm số đo khách quan, chỉ số thay thế và ví dụ định tính. Nhóm không thực hiện đánh giá chất lượng bằng giám khảo vì thiếu thời gian và tài nguyên. Chạy phép đo bằng:
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluate.compare_cheap
+```
+
+Lệnh sử dụng câu trả lời đã lưu, Neo4j, `chunks_paper600.jsonl`, số liệu đồ thị và embedding bge-m3 từ Ollama cục bộ. Lệnh không gọi mô hình sinh. Cần Ollama và Neo4j đang chạy. Đầu ra gồm `evaluate/results/compare_cheap.json`, `evaluate/results/compare_cheap.md`, `evaluate/results/qualitative_examples.md`, `evaluate/results/figures/context_tokens.png` và `evaluate/results/figures/entity_mentions.png`. Báo cáo tổng hợp được ghi bằng `python -m evaluate.report` vào `evaluate/results/report.md`. Không diễn giải số lượng thực thể, độ dài hay độ đa dạng embedding như thước đo chất lượng câu trả lời.
 
 ## Thành viên
 
