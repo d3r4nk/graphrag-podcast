@@ -37,11 +37,6 @@ def build() -> tuple[list[dict], dict]:
         key=lambda condition: int(condition[1:]),
     )
     comparisons = [("ss", condition) for condition in levels]
-    comparisons.extend(
-        (levels[left], levels[right])
-        for left in range(len(levels))
-        for right in range(left + 1, len(levels))
-    )
     rng = random.Random(SEED)
     pending = []
     key = {}

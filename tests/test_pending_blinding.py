@@ -3,7 +3,7 @@ import json
 import evaluate.build_pending as build_pending
 
 
-def test_pending_blinds_conditions_and_adds_swapped_pairs(tmp_path, monkeypatch):
+def test_pending_blinds_core_conditions_and_adds_swapped_pairs(tmp_path, monkeypatch):
     question_path = tmp_path / "questions.jsonl"
     answer_dir = tmp_path / "answers"
     answer_dir.mkdir()
@@ -30,12 +30,16 @@ def test_pending_blinds_conditions_and_adds_swapped_pairs(tmp_path, monkeypatch)
     pending, key = build_pending.build()
     base = [item for item in pending if not item["pair_id"].endswith("_swap")]
     swapped = [item for item in pending if item["pair_id"].endswith("_swap")]
-    assert len(base) == 90
-    assert len(swapped) == 18
+    assert len(base) == 60
+    assert len(swapped) == 12
     assert all(
         not any("condition" in key_name for key_name in item)
         for item in base
     )
+    assert {
+        (key[item["pair_id"]]["comparison_left"], key[item["pair_id"]]["comparison_right"])
+        for item in base
+    } == {("ss", "c0"), ("ss", "c1")}
     assert all(key[item["pair_id"]]["is_swap"] for item in swapped)
     assert all(
         list(context_item) == ["text"]

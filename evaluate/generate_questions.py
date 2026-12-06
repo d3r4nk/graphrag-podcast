@@ -15,7 +15,7 @@ from backend.indexing.validators import decode_json_object
 OUTPUT = Path("evaluate/questions/sensemaking_30.jsonl")
 CACHE = Path(".cache/sensemaking_generation.json")
 FORBIDDEN = re.compile(
-    r"\b(this episode|the episode|this transcript|the transcript|this podcast episode)\b",
+    r"\b(this episode|the episode|this transcript|the transcript|this podcast episode|the guest)\b",
     re.IGNORECASE,
 )
 CROSS_DATASET = re.compile(
@@ -152,7 +152,8 @@ def generate() -> tuple[list[dict], dict]:
                     "frequency/count requests, and external facts. Make the two questions meaningfully "
                     "different in analytic angle, and avoid repeating any prior question listed below. "
                     "Do not write 'this episode' or refer to 'the transcript'. Return JSON with a "
-                    "questions array of objects, each containing question.\nPERSONA:\n"
+                    "questions array of objects, each containing question. Do not refer to an "
+                    "unnamed person as 'the guest'.\nPERSONA:\n"
                     + json.dumps(persona, ensure_ascii=False)
                     + "\nTASK:\n" + json.dumps(task, ensure_ascii=False)
                     + "\nPRIOR QUESTIONS:\n" + json.dumps(prior + accepted, ensure_ascii=False)

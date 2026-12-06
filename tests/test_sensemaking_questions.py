@@ -12,6 +12,11 @@ def test_sensemaking_filter_requires_cross_collection_context():
         "What happened in this episode and how did the guest respond to it?",
         [],
     )
+    assert not valid_question(
+        "Across multiple interviews, what recurring themes show what the guest values "
+        "when discussing technology and society?",
+        [],
+    )
     assert not valid_question(valid, [valid])
     too_long = (
         "How do recurring ideas across different guests connect their perspectives "
