@@ -1,9 +1,10 @@
 import json
 
-from flask import Flask, render_template, request
+from flask import Flask, abort, render_template, request, send_from_directory
+from markdown import markdown
 
 from backend.service import Answer, get_service
-from config import EDA_DIR, PORT, PROCESSED_DIR
+from config import EDA_DIR, EVALUATE_DIR, PORT, PROCESSED_DIR
 
 
 def create_app(service=None) -> Flask:
@@ -136,11 +137,27 @@ def create_app(service=None) -> Flask:
 
     @app.get("/evaluation")
     def evaluation_page():
-        from markdown import markdown
+        from evaluate.report import build_report
 
-        report_path = PROCESSED_DIR.parent / "evaluate" / "results" / "report.md"
-        report_html = markdown(report_path.read_text(encoding="utf-8")) if report_path.exists() else None
-        return render_template("evaluation.html", report_html=report_html)
+        comparison_path = EVALUATE_DIR / "results" / "compare_cheap.json"
+        report_html = markdown(build_report(), extensions=["tables"])
+        report_html = report_html.replace(
+            'src="figures/', 'src="/evaluation/figures/'
+        )
+        return render_template(
+            "evaluation.html",
+            report_html=report_html,
+            comparison_ready=comparison_path.exists(),
+        )
+
+    @app.get("/evaluation/figures/<filename>")
+    def evaluation_figure(filename):
+        if filename not in ("context_tokens.png", "entity_mentions.png"):
+            abort(404)
+        return send_from_directory(
+            EVALUATE_DIR / "results" / "figures",
+            filename,
+        )
 
     @app.get("/healthz")
     def healthz():

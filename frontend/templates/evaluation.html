@@ -1,6 +1,22 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8"><title>Đánh giá</title><body>
-<h1>Kết quả đánh giá</h1><a href="/">Trang chủ</a>
-{% if report_html %}<main>{{ report_html|safe }}</main>{% else %}
-<p>Chưa có báo cáo kết quả. Chạy các công cụ tổng hợp sau khi hoàn tất chấm.</p>{% endif %}
-</body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Đánh giá</title>
+  <style>
+    body { font-family: sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 1100px; padding: 0 1rem; }
+    img { height: auto; max-width: 100%; }
+    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
+    th, td { border: 1px solid #bbb; padding: .4rem .6rem; }
+    .warning { background: #fff3cd; padding: .8rem; }
+  </style>
+</head>
+<body>
+  <h1>Kết quả đánh giá</h1>
+  <a href="/">Trang chủ</a>
+  {% if not comparison_ready %}
+  <p class="warning">Chưa chạy python -m evaluate.compare_cheap, chưa có bảng số liệu hoặc hình.</p>
+  {% endif %}
+  <main>{{ report_html|safe }}</main>
+</body>
+</html>
