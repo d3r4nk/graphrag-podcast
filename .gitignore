@@ -16,3 +16,8 @@ evaluate/results/
 *.log
 neo4j/data/
 neo4j/logs/
+
+# Keep small chunk-size results for reproducibility
+!data/chunk_eval/selection.json
+!data/chunk_eval/results.csv
+!data/chunk_eval/questions.csv

@@ -1,0 +1,29 @@
+{
+  "selected_size": 200,
+  "k": 4,
+  "hit_at_k": 0.9166666666666666,
+  "hit_ci_95": [
+    0.8333333333333334,
+    0.9833333333333333
+  ],
+  "mrr_at_k": 0.8388888888888888,
+  "mrr_ci_95": [
+    0.7582638888888888,
+    0.913888888888889
+  ],
+  "equivalent_sizes": [
+    100,
+    200,
+    300,
+    400,
+    600,
+    800,
+    1200
+  ],
+  "used_fallback_rule": false,
+  "reviewed_rate": 0.0,
+  "questions_reviewed_by_human": false,
+  "questions_count": 60,
+  "question_source": "data\\chunk_eval\\questions_suggested.csv",
+  "selection_note": "Các câu hỏi tự lọc, chưa được người duyệt; reviewed=false cho toàn bộ."
+}
