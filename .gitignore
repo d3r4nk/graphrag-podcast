@@ -9,10 +9,10 @@ data/processed/
 data/eda/
 data/chunk_eval/*.csv
 data/chunk_eval/*.json
-data/chunk_eval/figures/
+data/chunk_eval/figures/*
 evaluate/answers/
 evaluate/work/
-evaluate/results/
+evaluate/results/*
 *.log
 neo4j/data/
 neo4j/logs/
@@ -21,3 +21,10 @@ neo4j/logs/
 !data/chunk_eval/selection.json
 !data/chunk_eval/results.csv
 !data/chunk_eval/questions.csv
+!data/chunk_eval/questions_suggested.csv
+!data/chunk_eval/figures/*.png
+!evaluate/results/report.md
+!evaluate/results/compare_cheap.md
+!evaluate/results/compare_cheap.json
+!evaluate/results/qualitative_examples.md
+!evaluate/results/*.png

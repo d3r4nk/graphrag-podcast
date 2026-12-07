@@ -1,0 +1,61 @@
+﻿question,doc_id,char_start,char_end,reviewed
+What significant change did Anders Hejlsberg observe in the IDE when compared to previous versions?,ep_001,24237,25009,False
+How much did Anders Hejlsberg remember Turbo Pascal 5.5 cost when Kevin Scott bought a copy?,ep_001,12365,13114,False
+What did Kevin Scott learn during his internship at Cray Research that he found particularly mind-blowing?,ep_001,39021,39870,False
+"What was the size of the hard drive that Anders Hejlsberg mentioned, and how did it compare to other computers of that time?",ep_001,3099,3911,False
+"When did Anders Hejlsberg work on Microsoft's Java development tool set, and what version of Visual J++ did he mention as having a Visual designer?",ep_001,32595,33246,False
+"When did Java first appear, and how did it influence Anders Hejlsberg's decision to move from Borland to Microsoft?",ep_001,28545,29672,False
+What was the main reason Anders Hejlsberg wrote his own 4K ROM BASIC extension?,ep_001,6342,7345,False
+"Who was the British kid computer that Anders Hejlsberg wrote software for, and what did it feature in terms of its processor?",ep_001,5334,6021,False
+"What programming language did Kevin Scott use for his first real programming project in high school, and what tool did he use for his Intro to CS class?",ep_001,1699,2540,False
+"Who wrote the core implementation of the early C# compiler, and what was the process like for the design team at Microsoft?",ep_001,35015,35683,False
+What language did Larry Tesler work on at Apple that inspired Anders Hejlsberg and the development of Object Pascal?,ep_001,21625,22328,False
+"What philosophical principles did Larry Wall, the creator of Pearl, emphasize in language design, according to Kevin Scott's statement?",ep_001,43217,44298,False
+"Who were the original founders of Borland, and what language were they initially working on before developing Turbo Pascal?",ep_001,9833,10842,False
+"How many hours did Anders Hejlsberg claim he put in to get really good at programming, and what challenges did he face in his early attempts?",ep_001,17529,18505,False
+What does Anders Hejlsberg believe is important about the process of continuously iterating and refining a product?,ep_001,49240,49935,False
+"What was the purpose of the Java fund mentioned in the excerpt, and why did it seem discouraging to some developers?",ep_001,29776,30475,False
+"What book did Anders Hejlsgar mention as explaining algorithms in a pragmatic way, and how did it impact his understanding of data structures and compilers?",ep_001,18976,19992,False
+How has open-source contributed to making it easier for individual programmers to develop and deploy internet service applications quickly and efficiently?,ep_001,47923,48653,False
+"Who were the key tools and languages that Anders Hejlsberg worked on during his long career at Borland and Microsoft, and what role did he play in creating C# and TypeScript?",ep_001,835,1662,False
+"What is the approximate size of the custom operating system kernel that Anders Hejlsgar designed, given that the entire train code base was tens of millions of lines of code?",ep_001,40167,41261,False
+What significant change in development pace does Anders Hejlsberg attribute to the open source ecosystem compared to the old proprietary world?,ep_001,49835,50686,False
+How did Christina's students' English proficiency compare to her German language skills when teaching computer science concepts in Germany?,ep_002,45274,46294,False
+"At what age does Code.org recommend starting computer science education, and why?",ep_002,18664,19718,False
+"What percentage of Alice's lessons involve interaction with other students, and how does this differ from the typical perception of computer science?",ep_002,41374,42474,False
+"What is Code.org's most popular Hour of Code activity, and who has partnered with them on it for the last few years?",ep_002,31483,32634,False
+"What part of the tech workforce problem is Alice Steinglass and her team specifically focusing on, and how does she believe it contributes to solving the broader issue?",ep_002,32868,33738,False
+What is the ratio of teachers who tell boys they will be good at computer science compared to girls?,ep_002,22255,23271,False
+"At what age do girls typically lose interest in STEM fields, and how does this relate to their interest in computer science specifically?",ep_002,21258,22359,False
+What did Alice Steinglass realize about her teaching abilities when she started teaching computer science?,ep_002,35130,36255,False
+"What does Alice Steinglass suggest about the progression of computer science education from elementary school to high school, and how does she justify starting the teaching of technology concepts in K5?",ep_002,20926,21893,False
+What topics related to technology should high school students be familiar with to better understand the world they will be surrounded by throughout their lives?,ep_002,19834,20817,False
+"What barriers does Alice Steinglass identify as holding young people back in the tech industry, and how does she suggest they can overcome these barriers?",ep_002,14950,15926,False
+"What initiative does Christina Warren believe is crucial for improving products, and who does she mention by name in relation to this initiative?",ep_002,43932,44700,False
+What types of locally relevant apps does Alice Steinglass believe students can create that are both fun and relevant to their school environment?,ep_002,16782,17784,False
+"What does Alice Steinglass believe every child should have the opportunity to learn, and how does she envision this impacting the tech workforce of the future?",ep_002,32198,33185,False
+How many steps does Kevin Scott claim it takes to find the number a child guesses between 0 and 7 using his binary search trick?,ep_002,39036,39819,False
+What significant impact did the Hour of Code event have on high school girls according to Alice Steinglass?,ep_002,31001,31871,False
+"What kind of game did Alice Steinglass create using her calculator when she was a kid, and how did it relate to her physics studies?",ep_002,16436,17338,False
+What types of classes does Alice Steinglass suggest students should take to deepen their understanding of technology and computer science?,ep_002,20300,21285,False
+"What challenges does Alice Steinglass mention regarding the lack of women in computer science classes, particularly in advanced placement (AP) Computer Science classes?",ep_002,27279,28312,False
+"What does Alice Steinglass describe as the art of teaching, and how does it differ from what she initially believed about her teaching abilities?",ep_002,36537,37660,False
+"What methods might different systems use to handle out-of-order messages and dropped packets in an unreliable network, and why is understanding the problem crucial for solving it?",ep_002,37881,38685,False
+What percentage of high school girls reported becoming more interested in computer science after participating in the Hour of Code?,ep_002,30520,31346,False
+At what age did Alice Steinglass observe second graders not having a stereotype that computer science was a boy thing?,ep_002,23291,24261,False
+"What percentage of Qwen's team is female, and how does this relate to solving the tech workforce issues?",ep_002,32538,33245,False
+"What significant finding did Andrew Ng mention regarding the effectiveness of training models on extremely large data sets, specifically Instagram images?",ep_003,44334,45457,False
+What does Kevin Scott believe is the future of computer programming and its accessibility to the general public?,ep_003,5970,6724,False
+"When do you think the volumes of data we will be gathering will surpass the current volumes, and what factors do you believe will contribute to this increase?",ep_003,46989,47820,False
+How did Andrew Ng's early recognition and investment in deep learning in the late 2000s influence its subsequent rapid advancement and impact on the field of machine learning?,ep_003,9773,10863,False
+What significant transformation did Satya Nadella achieve in turning Microsoft into a great AI company?,ep_003,27414,28246,False
+"Who was responsible for sending a note to all engineers at Google to get their resumes polished for potential promotions, and what year did this occur?",ep_003,21551,22366,False
+"Who did you convince to come and work with you on the Google Brain Project, and why was this a ""one of the best things"" you did?",ep_003,17956,18626,False
+What industry is Landing.AI currently working with to provide solutions for automating inspection tasks in factories?,ep_003,28957,29783,False
+"What are some ways in which AI, particularly in manufacturing automation, is helping to bring back jobs from overseas?",ep_003,31154,31948,False
+"What unusual hobby does Andrew Ng share with his wife when they travel to foreign countries, and why does he enjoy it so much?",ep_003,45016,45819,False
+"When did Andrew Ng realize he was really interested in math and computer science, and how did his early experiences with coding at the age of six influence his career path?",ep_003,2757,3769,False
+"What does Andrew Ng suggest is necessary for a ""lifelong learning society"" in response to the changing pace of technology and job displacement?",ep_003,36926,37590,False
+"What problem in healthcare is Andrew Ng thinking about solving with technology, and how does he see AI playing a role in doing so?",ep_003,26081,26826,False
+"When did Andrew Ng decide to specialize in AI and Machine Learning, and what was his initial exposure to the field?",ep_003,8164,8794,False
+What notable achievements or experiences from your educational background in good schools in Hong Kong and Singapore have influenced your perspective on the accessibility of computer science and AI?,ep_003,4214,5119,False

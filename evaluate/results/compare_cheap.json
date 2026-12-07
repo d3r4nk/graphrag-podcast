@@ -1,0 +1,489 @@
+{
+  "conditions": [
+    "ss",
+    "c0",
+    "c1",
+    "c2",
+    "c3"
+  ],
+  "missing_conditions": [],
+  "excluded_error_counts": {
+    "ss": 0,
+    "c0": 0,
+    "c1": 0,
+    "c2": 0,
+    "c3": 0
+  },
+  "answer_counts": {
+    "ss": 30,
+    "c0": 30,
+    "c1": 30,
+    "c2": 30,
+    "c3": 30
+  },
+  "question_count": 30,
+  "questions_reviewed": false,
+  "table_a": {
+    "source_chunks": 126,
+    "source_tokens": 75325,
+    "token_count_method": "data.src.tokens.count_tokens, ước lượng ceil(số ký tự / 4), do thiếu tiktoken",
+    "paper_source_tokens": 1014611,
+    "graph": {
+      "nodes": 693,
+      "related_relationships": 83,
+      "entities": 361,
+      "related_per_node": 0.11976911976911978,
+      "levels": {
+        "C0": {
+          "communities": 14,
+          "report_tokens": 6613,
+          "ratio_to_source_tokens": 0.08779289744440756
+        },
+        "C1": {
+          "communities": 40,
+          "report_tokens": 16106,
+          "ratio_to_source_tokens": 0.2138201128443412
+        },
+        "C2": {
+          "communities": 69,
+          "report_tokens": 26626,
+          "ratio_to_source_tokens": 0.35348157982077666
+        },
+        "C3": {
+          "communities": 78,
+          "report_tokens": 29146,
+          "ratio_to_source_tokens": 0.3869366080318619
+        }
+      }
+    },
+    "paper_reference": {
+      "verified": false,
+      "levels": {
+        "C0": {
+          "communities": 34,
+          "tokens": 26657,
+          "ratio": 0.026
+        },
+        "C1": {
+          "communities": 367,
+          "tokens": 225756,
+          "ratio": 0.222
+        },
+        "C2": {
+          "communities": 969,
+          "tokens": 565720,
+          "ratio": 0.558
+        },
+        "C3": {
+          "communities": 1310,
+          "tokens": 746100,
+          "ratio": 0.735
+        },
+        "TS": {
+          "communities": 1669,
+          "tokens": 1014611,
+          "ratio": 1.0
+        }
+      }
+    }
+  },
+  "table_b": {
+    "ss": {
+      "ctx_tokens": {
+        "n": 30,
+        "mean": 6572.466666666666,
+        "std": 106.51428051685365
+      },
+      "llm_calls": {
+        "n": 30,
+        "mean": 2.0,
+        "std": 0.0
+      },
+      "seconds": {
+        "n": 30,
+        "mean": 22.677113976666927,
+        "std": 35.457903396426005
+      },
+      "word_count": {
+        "n": 30,
+        "mean": 220.33333333333334,
+        "std": 67.5228356434572
+      }
+    },
+    "c0": {
+      "ctx_tokens": {
+        "n": 30,
+        "mean": 6186.0,
+        "std": 0.0
+      },
+      "llm_calls": {
+        "n": 30,
+        "mean": 2.0,
+        "std": 0.0
+      },
+      "seconds": {
+        "n": 30,
+        "mean": 5.148717516666268,
+        "std": 6.6645378714417145
+      },
+      "word_count": {
+        "n": 30,
+        "mean": 82.83333333333333,
+        "std": 26.5370051753803
+      }
+    },
+    "c1": {
+      "ctx_tokens": {
+        "n": 30,
+        "mean": 14938.0,
+        "std": 0.0
+      },
+      "llm_calls": {
+        "n": 30,
+        "mean": 4.0,
+        "std": 0.0
+      },
+      "seconds": {
+        "n": 30,
+        "mean": 15.296423249999497,
+        "std": 24.696684694948928
+      },
+      "word_count": {
+        "n": 30,
+        "mean": 58.833333333333336,
+        "std": 27.427752536352706
+      }
+    },
+    "c2": {
+      "ctx_tokens": {
+        "n": 30,
+        "mean": 24662.0,
+        "std": 0.0
+      },
+      "llm_calls": {
+        "n": 30,
+        "mean": 5.0,
+        "std": 0.0
+      },
+      "seconds": {
+        "n": 30,
+        "mean": 29.10443177666651,
+        "std": 34.30052464424178
+      },
+      "word_count": {
+        "n": 30,
+        "mean": 99.76666666666667,
+        "std": 96.69243215878693
+      }
+    },
+    "c3": {
+      "ctx_tokens": {
+        "n": 30,
+        "mean": 26898.0,
+        "std": 0.0
+      },
+      "llm_calls": {
+        "n": 30,
+        "mean": 6.0,
+        "std": 0.0
+      },
+      "seconds": {
+        "n": 30,
+        "mean": 45.56619615333232,
+        "std": 110.52776057583549
+      },
+      "word_count": {
+        "n": 30,
+        "mean": 62.333333333333336,
+        "std": 19.54717253269609
+      }
+    }
+  },
+  "table_c": {
+    "ss": {
+      "distinct_entities": {
+        "n": 30,
+        "mean": 5.333333333333333,
+        "std": 3.0323921743156137
+      },
+      "entities_per_100_words": {
+        "n": 30,
+        "mean": 2.4359814465511445,
+        "std": 1.3292979504619915
+      },
+      "sentence_count": {
+        "n": 30,
+        "mean": 10.833333333333334,
+        "std": 5.994729485906382
+      },
+      "sentence_diversity": {
+        "n": 30,
+        "mean": 0.4095566977301291,
+        "std": 0.04195835988443857
+      }
+    },
+    "c0": {
+      "distinct_entities": {
+        "n": 30,
+        "mean": 0.7,
+        "std": 0.7022132498578064
+      },
+      "entities_per_100_words": {
+        "n": 30,
+        "mean": 0.8467598160111998,
+        "std": 0.9520713369853896
+      },
+      "sentence_count": {
+        "n": 30,
+        "mean": 3.466666666666667,
+        "std": 1.2521246311585852
+      },
+      "sentence_diversity": {
+        "n": 28,
+        "mean": 0.32224614594249334,
+        "std": 0.06302982225231547
+      }
+    },
+    "c1": {
+      "distinct_entities": {
+        "n": 30,
+        "mean": 2.3333333333333335,
+        "std": 2.630501896955229
+      },
+      "entities_per_100_words": {
+        "n": 30,
+        "mean": 3.3304544365999984,
+        "std": 3.166584123284774
+      },
+      "sentence_count": {
+        "n": 30,
+        "mean": 2.6333333333333333,
+        "std": 1.0661996103898193
+      },
+      "sentence_diversity": {
+        "n": 29,
+        "mean": 0.42162860278275005,
+        "std": 0.08215070005637111
+      }
+    },
+    "c2": {
+      "distinct_entities": {
+        "n": 30,
+        "mean": 4.3,
+        "std": 4.316368205188086
+      },
+      "entities_per_100_words": {
+        "n": 30,
+        "mean": 4.095422312718845,
+        "std": 3.225129261647663
+      },
+      "sentence_count": {
+        "n": 30,
+        "mean": 4.033333333333333,
+        "std": 3.408744670679378
+      },
+      "sentence_diversity": {
+        "n": 29,
+        "mean": 0.3931544594950633,
+        "std": 0.1053135063892969
+      }
+    },
+    "c3": {
+      "distinct_entities": {
+        "n": 30,
+        "mean": 2.7,
+        "std": 3.0074619841665324
+      },
+      "entities_per_100_words": {
+        "n": 30,
+        "mean": 3.856081968291566,
+        "std": 3.694948183141079
+      },
+      "sentence_count": {
+        "n": 30,
+        "mean": 2.8,
+        "std": 0.7611243951073873
+      },
+      "sentence_diversity": {
+        "n": 30,
+        "mean": 0.4113670631928498,
+        "std": 0.09589789776422825
+      }
+    }
+  },
+  "wilcoxon_tests": [
+    {
+      "condition": "c0",
+      "metric": "distinct_entities",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 1.5,
+      "p_value": 4.2904547271124746e-06,
+      "rank_biserial": -0.9926108374384236,
+      "p_holm": 5.577591145246217e-05
+    },
+    {
+      "condition": "c0",
+      "metric": "entities_per_100_words",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 42.5,
+      "p_value": 9.298972076194886e-05,
+      "rank_biserial": -0.8172043010752689,
+      "p_holm": 0.0009298972076194886
+    },
+    {
+      "condition": "c0",
+      "metric": "sentence_count",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 0.0,
+      "p_value": 2.388718231394162e-06,
+      "rank_biserial": -1.0,
+      "p_holm": 3.583077347091243e-05
+    },
+    {
+      "condition": "c0",
+      "metric": "sentence_diversity",
+      "effect_size_type": "rank-biserial",
+      "n": 28,
+      "statistic": 26.0,
+      "p_value": 7.964670658111572e-06,
+      "rank_biserial": -0.8719211822660099,
+      "p_holm": 9.557604789733887e-05
+    },
+    {
+      "condition": "c1",
+      "metric": "distinct_entities",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 40.5,
+      "p_value": 0.0003471950420235725,
+      "rank_biserial": -0.7857142857142857,
+      "p_holm": 0.0031247553782121525
+    },
+    {
+      "condition": "c1",
+      "metric": "entities_per_100_words",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 166.0,
+      "p_value": 0.26545303243391527,
+      "rank_biserial": 0.2367816091954023,
+      "p_holm": 1.0
+    },
+    {
+      "condition": "c1",
+      "metric": "sentence_count",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 0.0,
+      "p_value": 1.6773596492011899e-06,
+      "rank_biserial": -1.0,
+      "p_holm": 2.6837754387219038e-05
+    },
+    {
+      "condition": "c1",
+      "metric": "sentence_diversity",
+      "effect_size_type": "rank-biserial",
+      "n": 29,
+      "statistic": 173.0,
+      "p_value": 0.346684567630291,
+      "rank_biserial": 0.2045977011494253,
+      "p_holm": 1.0
+    },
+    {
+      "condition": "c2",
+      "metric": "distinct_entities",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 124.0,
+      "p_value": 0.1892252581235656,
+      "rank_biserial": -0.2934472934472934,
+      "p_holm": 0.946126290617828
+    },
+    {
+      "condition": "c2",
+      "metric": "entities_per_100_words",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 107.0,
+      "p_value": 0.016877583744026235,
+      "rank_biserial": 0.5080459770114942,
+      "p_holm": 0.11814308620818365
+    },
+    {
+      "condition": "c2",
+      "metric": "sentence_count",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 24.0,
+      "p_value": 1.754304424101646e-05,
+      "rank_biserial": -0.896774193548387,
+      "p_holm": 0.00019297348665118106
+    },
+    {
+      "condition": "c2",
+      "metric": "sentence_diversity",
+      "effect_size_type": "rank-biserial",
+      "n": 29,
+      "statistic": 184.0,
+      "p_value": 0.48119615763425827,
+      "rank_biserial": -0.15402298850574714,
+      "p_holm": 1.0
+    },
+    {
+      "condition": "c3",
+      "metric": "distinct_entities",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 79.5,
+      "p_value": 0.002777436002980845,
+      "rank_biserial": -0.6344827586206897,
+      "p_holm": 0.02221948802384676
+    },
+    {
+      "condition": "c3",
+      "metric": "entities_per_100_words",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 157.0,
+      "p_value": 0.12413446232676506,
+      "rank_biserial": 0.3247311827956989,
+      "p_holm": 0.7448067739605904
+    },
+    {
+      "condition": "c3",
+      "metric": "sentence_count",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 0.0,
+      "p_value": 2.464584625349535e-06,
+      "rank_biserial": -1.0,
+      "p_holm": 3.583077347091243e-05
+    },
+    {
+      "condition": "c3",
+      "metric": "sentence_diversity",
+      "effect_size_type": "rank-biserial",
+      "n": 30,
+      "statistic": 207.0,
+      "p_value": 0.6120056137442589,
+      "rank_biserial": 0.10967741935483871,
+      "p_holm": 1.0
+    }
+  ],
+  "figures": {
+    "context_tokens": "figures/context_tokens.png",
+    "entity_mentions": "figures/entity_mentions.png"
+  },
+  "qualitative_example_ids": [
+    "q17",
+    "q10",
+    "q02"
+  ],
+  "embedding_model": "bge-m3",
+  "generation_calls": 0,
+  "multiple_comparison_method": "Holm trên toàn bộ phép Wilcoxon có p-value",
+  "quality_claim": false
+}
