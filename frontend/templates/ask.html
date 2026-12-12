@@ -24,7 +24,7 @@ let controller;
 form.addEventListener("submit", async event => {
   event.preventDefault();
   controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 120000);
+  const timer = setTimeout(() => controller.abort(), 300000);
   cancelButton.disabled = false;
   statusNode.textContent = "Đang xử lý câu hỏi...";
   try {
@@ -41,7 +41,7 @@ form.addEventListener("submit", async event => {
     statusNode.textContent = "Đã nhận câu trả lời.";
   } catch (error) {
     statusNode.textContent = error.name === "AbortError"
-      ? "Yêu cầu đã bị huỷ hoặc vượt quá 120 giây."
+      ? "Yêu cầu đã bị huỷ hoặc vượt quá 300 giây."
       : `Không thể hoàn tất yêu cầu: ${error.message}`;
   } finally {
     clearTimeout(timer);
