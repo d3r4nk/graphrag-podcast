@@ -3,20 +3,24 @@
 <head>
   <meta charset="utf-8">
   <title>Đánh giá</title>
-  <style>
-    body { font-family: sans-serif; line-height: 1.5; margin: 2rem auto; max-width: 1100px; padding: 0 1rem; }
-    img { height: auto; max-width: 100%; }
-    table { border-collapse: collapse; display: block; max-width: 100%; overflow-x: auto; }
-    th, td { border: 1px solid #bbb; padding: .4rem .6rem; }
-    .warning { background: #fff3cd; padding: .8rem; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <h1>Kết quả đánh giá</h1>
-  <a href="/">Trang chủ</a>
-  {% if not comparison_ready %}
-  <p class="warning">Chưa chạy python -m evaluate.compare_cheap, chưa có bảng số liệu hoặc hình.</p>
-  {% endif %}
-  <main>{{ report_html|safe }}</main>
+  <div class="shell">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">GR</span>GraphRAG Podcast</a>
+      <nav class="nav" aria-label="Điều hướng chính">
+        <a href="/">Tổng quan</a><a href="/data">Dữ liệu</a><a href="/ask">Hỏi đáp</a><a href="/graph">Đồ thị</a><a href="/evaluation" aria-current="page">Đánh giá</a>
+      </nav>
+    </div></header>
+    <main class="page">
+      <div class="page-heading"><div><p class="eyebrow">Độ tin cậy của hệ thống</p><h1>Kết quả đánh giá</h1></div></div>
+      {% if not comparison_ready %}
+      <p class="warning">Chưa chạy quy trình đánh giá so sánh, chưa có bảng số liệu hoặc hình.</p>
+      {% endif %}
+      <section class="panel report">{{ report_html|safe }}</section>
+    </main>
+  </div>
 </body>
 </html>

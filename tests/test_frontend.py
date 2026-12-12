@@ -24,8 +24,9 @@ def test_frontend_pages_use_fake_service(monkeypatch):
 
     monkeypatch.setattr(backend.graphdb, "GraphDB", FakeGraphDB)
     client = create_app(FakeService()).test_client()
-    for path in ("/", "/data", "/chunk-size", "/ask", "/healthz", "/graph", "/evaluation"):
+    for path in ("/", "/data", "/ask", "/healthz", "/graph", "/evaluation"):
         assert client.get(path).status_code == 200
+    assert client.get("/chunk-size").status_code == 404
 
     response = client.post(
         "/ask", data={"question": "What did the speakers discuss?", "conditions": ["ss"]}

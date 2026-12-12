@@ -1,5 +1,51 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8"><title>GraphRAG Podcast</title>
-<body><h1>GraphRAG trên podcast</h1>
-<nav><a href="/data">Dữ liệu</a> | <a href="/chunk-size">Chunk size</a> | <a href="/ask">Hỏi đáp</a></nav>
-<h2>Trạng thái dịch vụ</h2><pre>{{ status }}</pre></body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GraphRAG Podcast</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="/" aria-label="Trang chủ GraphRAG Podcast"><span class="brand-mark">GR</span>GraphRAG Podcast</a>
+        <nav class="nav" aria-label="Điều hướng chính">
+          <a href="/" aria-current="page">Tổng quan</a>
+          <a href="/data">Dữ liệu</a>
+          <a href="/ask">Hỏi đáp</a>
+          <a href="/graph">Đồ thị</a>
+          <a href="/evaluation">Đánh giá</a>
+        </nav>
+      </div>
+    </header>
+    <main class="page">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Podcast intelligence</p>
+          <h1>Khám phá kiến thức trong các tập podcast</h1>
+        </div>
+      </div>
+      <section class="grid grid-4" aria-label="Các khu vực chính">
+        <article class="card"><h2>Dữ liệu</h2><p>Xem tập tin podcast đã xử lý, thống kê và danh mục nội dung.</p></article>
+        <article class="card"><h2>Hỏi đáp</h2><p>Đặt câu hỏi và đối chiếu câu trả lời theo từng điều kiện truy xuất.</p></article>
+        <article class="card"><h2>Đồ thị</h2><p>Khám phá thực thể, cộng đồng và quan hệ trong bản đồ tri thức.</p></article>
+        <article class="card"><h2>Đánh giá</h2><p>Xem kết quả so sánh và các chỉ số của hệ thống.</p></article>
+      </section>
+      <section class="panel" style="margin-top:16px">
+        <h2>Trạng thái dịch vụ</h2>
+        {% if status %}
+        <div class="status-grid">
+          {% for key, value in status.items() %}
+          <div class="status-row"><span>{{ key }}</span><strong>{{ value }}</strong></div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty">Chưa có thông tin trạng thái.</p>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+</body>
+</html>

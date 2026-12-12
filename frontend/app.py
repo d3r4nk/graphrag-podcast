@@ -25,14 +25,6 @@ def create_app(service=None) -> Flask:
             documents = [json.loads(line) for line in documents_path.read_text(encoding="utf-8").splitlines()]
         return render_template("data.html", stats=stats, documents=documents)
 
-    @app.get("/chunk-size")
-    def chunk_size_page():
-        selection_path = EDA_DIR.parent / "chunk_eval" / "selection.json"
-        results_path = EDA_DIR.parent / "chunk_eval" / "results.csv"
-        selection = json.loads(selection_path.read_text(encoding="utf-8")) if selection_path.exists() else None
-        results = results_path.read_text(encoding="utf-8-sig") if results_path.exists() else None
-        return render_template("chunk_size.html", selection=selection, results=results)
-
     @app.route("/ask", methods=["GET", "POST"])
     def ask():
         service_impl = app.config["SERVICE"]

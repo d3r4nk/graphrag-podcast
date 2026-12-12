@@ -1,31 +1,68 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8"><title>Đồ thị</title><body>
-<h1>Đồ thị tri thức</h1><a href="/">Trang chủ</a>
-<h2>Nút</h2><table><tr><th>Loại</th><th>Số lượng</th></tr>
-{% for row in counts %}<tr><td>{{ row.label }}</td><td>{{ row.count }}</td></tr>{% endfor %}</table>
-<p>Số cạnh: {{ relationship_count }}</p>
-<h2>Cộng đồng theo cấp</h2><table><tr><th>Cấp</th><th>Số cộng đồng</th></tr>
-{% for row in levels %}<tr><td>C{{ row.level }}</td><td>{{ row.count }}</td></tr>{% endfor %}</table>
-{% if stats %}<h2>Bảng thống kê tương đương Bảng 2</h2>
-<table><tr><th>Cấp</th><th>Cộng đồng</th><th>Token báo cáo</th><th>Tỉ lệ trên TS</th></tr>
-{% for level, row in stats.levels.items() %}
-<tr><td>{{ level }}</td><td>{{ row.communities }}</td><td>{{ row.report_tokens }}</td>
-<td>{{ row.ratio_to_source_tokens }}</td></tr>{% endfor %}</table>
-<p>Thực thể cô lập: {{ stats.isolated_entity_count }}, low_quality trích xuất: {{ stats.low_quality_extractions }}, low_quality báo cáo: {{ stats.low_quality_reports }}</p>
-{% endif %}
-<h2>Tìm thực thể</h2><form><input name="q" value="{{ search_term }}"><button>Tìm</button></form>
-<ul>{% for row in entities %}<li>{{ row.name }} ({{ row.type }}) {{ row.relationship }} {{ row.related }}</li>{% endfor %}</ul>
-<h2>Báo cáo cộng đồng</h2><ul>{% for row in communities %}<li>
-<a href="/graph?community={{ row.community_id }}">C{{ row.level }} {{ row.title }}</a>: {{ row.summary }}
-</li>{% endfor %}</ul>
-{% if selected_community %}<h2>Đồ thị con, tối đa 150 nút</h2>
-<svg viewBox="0 0 320 320" width="320" height="320" role="img" aria-label="Đồ thị thực thể">
-{% for edge in graph_edges %}
-{% set source = (graph_nodes|selectattr('id','equalto',edge.source)|first) %}
-{% set target = (graph_nodes|selectattr('id','equalto',edge.target)|first) %}
-{% if source and target %}<line x1="{{ source.x }}" y1="{{ source.y }}" x2="{{ target.x }}" y2="{{ target.y }}" stroke="#aab" />{% endif %}
-{% endfor %}
-{% for node in graph_nodes %}<circle cx="{{ node.x }}" cy="{{ node.y }}" r="5" fill="#2878b5" />
-<text x="{{ node.x + 7 }}" y="{{ node.y }}" font-size="7">{{ node.name }}</text>{% endfor %}
-</svg>{% endif %}
-</body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đồ thị | GraphRAG Podcast</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">GR</span>GraphRAG Podcast</a>
+      <nav class="nav" aria-label="Điều hướng chính">
+        <a href="/">Tổng quan</a><a href="/data">Dữ liệu</a><a href="/ask">Hỏi đáp</a><a href="/graph" aria-current="page">Đồ thị</a><a href="/evaluation">Đánh giá</a>
+      </nav>
+    </div></header>
+    <main class="page">
+      <div class="page-heading"><div><p class="eyebrow">Bản đồ tri thức</p><h1>Đồ thị podcast</h1></div></div>
+      <section class="grid grid-4">
+        {% for row in counts %}<article class="card"><span class="metric-label">{{ row.label or "Không phân loại" }}</span><strong class="metric-value">{{ row.count }}</strong></article>{% endfor %}
+        <article class="card"><span class="metric-label">Quan hệ</span><strong class="metric-value">{{ relationship_count }}</strong></article>
+      </section>
+      {% if stats %}
+      <section class="grid grid-3" style="margin-top:16px">
+        <article class="card"><span class="metric-label">Thực thể</span><strong class="metric-value">{{ stats.entity_count }}</strong></article>
+        <article class="card"><span class="metric-label">Thực thể cô lập</span><strong class="metric-value">{{ stats.isolated_entity_count }}</strong></article>
+        <article class="card"><span class="metric-label">Cộng đồng</span><strong class="metric-value">{{ stats.level_counts|sum(attribute='count') }}</strong></article>
+      </section>
+      <section class="panel" style="margin-top:16px">
+        <h2>Thống kê theo cấp cộng đồng</h2>
+        <div class="table-wrap"><table><thead><tr><th>Cấp</th><th>Cộng đồng</th><th>Token báo cáo</th><th>Tỉ lệ trên nguồn</th></tr></thead><tbody>
+        {% for level, row in stats.levels.items() %}<tr><td>{{ level }}</td><td>{{ row.communities }}</td><td>{{ "{:,}".format(row.report_tokens) }}</td><td>{{ "%.1f"|format(row.ratio_to_source_tokens * 100) }}%</td></tr>{% endfor %}
+        </tbody></table></div>
+      </section>
+      {% endif %}
+      <section class="grid grid-2" style="margin-top:16px">
+        <article class="panel"><h2>Tìm thực thể</h2>
+          <form class="search-row" action="/graph" method="get"><input type="text" name="q" value="{{ search_term }}" placeholder="Tên thực thể"><button class="button" type="submit">Tìm</button></form>
+          {% if entities %}<div class="table-wrap" style="margin-top:14px"><table><thead><tr><th>Tên</th><th>Loại</th><th>Quan hệ</th></tr></thead><tbody>
+          {% for row in entities %}<tr><td>{{ row.name }}</td><td>{{ row.type }}</td><td>{{ row.relationship }}{% if row.related %} — {{ row.related }}{% endif %}</td></tr>{% endfor %}
+          </tbody></table></div>{% elif search_term %}<p class="empty" style="margin-top:14px">Không tìm thấy thực thể phù hợp.</p>{% endif %}
+        </article>
+        <article class="panel"><h2>Cộng đồng theo cấp</h2>
+          <div class="table-wrap"><table><thead><tr><th>Cấp</th><th>Số cộng đồng</th></tr></thead><tbody>
+          {% for row in levels %}<tr><td>C{{ row.level }}</td><td>{{ row.count }}</td></tr>{% endfor %}
+          </tbody></table></div>
+        </article>
+      </section>
+      <section class="panel" style="margin-top:16px"><h2>Báo cáo cộng đồng</h2>
+        {% if communities %}<ul class="document-list">
+          {% for row in communities %}<li><span class="document-id">C{{ row.level }}</span><span><a href="/graph?community={{ row.community_id }}">{{ row.title }}</a></span><span class="document-size">{{ row.community_id }}</span></li>{% endfor %}
+        </ul>{% else %}<p class="empty">Chưa có báo cáo cộng đồng.</p>{% endif %}
+      </section>
+      {% if selected_community %}
+      <section class="panel" style="margin-top:16px"><h2>Đồ thị con</h2>
+        <svg style="width:100%;max-height:520px" viewBox="0 0 320 320" role="img" aria-label="Đồ thị thực thể">
+        {% for edge in graph_edges %}
+        {% set source = (graph_nodes|selectattr('id','equalto',edge.source)|first) %}
+        {% set target = (graph_nodes|selectattr('id','equalto',edge.target)|first) %}
+        {% if source and target %}<line x1="{{ source.x }}" y1="{{ source.y }}" x2="{{ target.x }}" y2="{{ target.y }}" stroke="#b8c8c4" />{% endif %}
+        {% endfor %}
+        {% for node in graph_nodes %}<circle cx="{{ node.x }}" cy="{{ node.y }}" r="5" fill="#17705f" /><text x="{{ node.x + 7 }}" y="{{ node.y }}" font-size="7">{{ node.name }}</text>{% endfor %}
+        </svg>
+      </section>{% endif %}
+    </main>
+  </div>
+</body>
+</html>

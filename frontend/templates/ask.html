@@ -1,21 +1,53 @@
 <!doctype html>
-<html lang="vi"><meta charset="utf-8"><title>Hỏi đáp</title><style>
-#results { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; }
-#results section { border:1px solid #ccd3da; border-radius:8px; padding:1rem; overflow-wrap:anywhere; }
-textarea { display:block; min-width: min(80vw, 700px); min-height: 5rem; }
-</style><body>
-<h1>Hỏi đáp</h1><a href="/">Trang chủ</a>
-<form id="askForm" method="post">
-<label>Câu hỏi <textarea name="question" required>{{ question }}</textarea></label>
-<fieldset><legend>Điều kiện</legend>
-{% for condition in conditions %}<label><input type="checkbox" name="conditions" value="{{ condition }}" {% if condition in ['ss', 'c0', 'c1', 'c2'] %}checked{% endif %}>{{ condition }}</label>{% endfor %}
-</fieldset><button id="submitButton" type="submit">Gửi</button><button id="cancelButton" type="button" disabled>Huỷ</button>
-<p id="requestStatus" role="status"></p></form>
-<div id="results">{% for answer in answers %}<section><h2>{{ answer.condition }}</h2>
-{% if answer.error %}<p role="alert">{{ answer.error }}</p>{% else %}<p>{{ answer.text }}</p>{% endif %}
-<p>Token ngữ cảnh: {{ answer.ctx_tokens }}, lượt gọi: {{ answer.llm_calls }}, giây: {{ answer.seconds }}</p>
-<details><summary>Đoạn ngữ cảnh đã dùng</summary>{% for item in answer.context or [] %}<pre>{{ item.text }}</pre>{% endfor %}</details>
-</section>{% endfor %}</div>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hỏi đáp | GraphRAG Podcast</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-mark">GR</span>GraphRAG Podcast</a>
+      <nav class="nav" aria-label="Điều hướng chính">
+        <a href="/">Tổng quan</a><a href="/data">Dữ liệu</a><a href="/ask" aria-current="page">Hỏi đáp</a><a href="/graph">Đồ thị</a><a href="/evaluation">Đánh giá</a>
+      </nav>
+    </div></header>
+    <main class="page">
+      <div class="page-heading"><div><p class="eyebrow">Tra cứu ngữ nghĩa</p><h1>Hỏi đáp trên dữ liệu podcast</h1></div></div>
+      <section class="panel form-panel">
+        <form id="askForm" method="post">
+          <div class="field"><label for="question">Câu hỏi</label><textarea id="question" name="question" required placeholder="Ví dụ: Diễn giả đã thảo luận điều gì về lịch sử lập trình?">{{ question }}</textarea></div>
+          <fieldset class="condition-list" style="margin-top:18px"><legend>Điều kiện truy xuất</legend>
+          {% for condition in conditions %}<label><input type="checkbox" name="conditions" value="{{ condition }}" {% if condition in ['ss', 'c0', 'c1', 'c2'] %}checked{% endif %}>{{ condition }}</label>{% endfor %}
+          </fieldset>
+          <div class="actions" style="margin-top:18px"><button class="button" id="submitButton" type="submit">Gửi câu hỏi</button><button class="button secondary" id="cancelButton" type="button" disabled>Huỷ</button></div>
+          <p class="request-status" id="requestStatus" role="status"></p>
+        </form>
+      </section>
+      <div class="answers" id="results">
+      {% for answer in answers %}
+        <article class="card answer-card">
+          <h2>{{ answer.condition }}</h2>
+          {% if answer.error %}<p class="error" role="alert">{{ answer.error }}</p>{% else %}<p class="answer-text">{{ answer.text }}</p>{% endif %}
+          <div class="answer-meta"><span>Token: {{ answer.ctx_tokens }}</span><span>Lượt gọi: {{ answer.llm_calls }}</span><span>{{ "%.2f"|format(answer.seconds) }} giây</span></div>
+          <details class="context-details">
+            <summary>Đoạn tài liệu đã truy xuất</summary>
+            <div class="context-list">
+              {% for item in answer.context or [] %}
+              <article class="context-item">
+                <div class="context-item-head"><strong>{{ item.title or item.ref_id }}</strong><span>{{ item.kind }}{% if item.score is not none %} · {{ "%.3f"|format(item.score) }}{% endif %}</span></div>
+                <p>{{ item.text }}</p>
+              </article>
+              {% else %}<p class="empty">Không có đoạn tài liệu.</p>{% endfor %}
+            </div>
+          </details>
+        </article>
+      {% endfor %}
+      </div>
+    </main>
+  </div>
 <script>
 const form = document.getElementById("askForm");
 const statusNode = document.getElementById("requestStatus");
