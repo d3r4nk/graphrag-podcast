@@ -14,7 +14,9 @@ from data.src.tokens import count_tokens
 
 _SYSTEM = (
     "Answer in clear English using only the supplied context. If the context does not support "
-    "a claim, say so. Be direct, accurate, and do not invent facts."
+    "a claim, say so. Be direct, accurate, and do not invent facts. Copy every proper name "
+    "exactly as spelled in the question or supplied evidence. Never alter, shorten, or guess "
+    "the spelling of a name; if its spelling is not available, say you cannot verify it."
 )
 _SCORE = re.compile(r"(?:useful\s*score|score)\s*[:=]\s*(\d{1,3})", re.IGNORECASE)
 
