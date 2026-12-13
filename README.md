@@ -1,22 +1,42 @@
-# GraphRAG trên podcast
+# GraphRAG Podcast: Xây dựng hệ thống hỏi đáp trên bản ghi podcast sử dụng đồ thị tri thức và tóm tắt cộng đồng
+
+## Thông tin học phần và đề tài
+
+- **Tên học phần:** Hệ thống thông minh
+- **Lớp học phần:** 22Nh10
+- **Tên đề tài (bài báo):** GraphRAG Podcast: Xây dựng hệ thống hỏi đáp trên bản ghi podcast sử dụng đồ thị tri thức và tóm tắt cộng đồng (*From Local to Global: A Graph RAG Approach to Query-Focused Summarization*)
+
+## Thành viên
+
+| Họ tên | GitHub username | GitHub ID |
+|---|---|---:|
+| Tôn Thất Bảo Văn | [d3r4nk](https://github.com/d3r4nk) | 144642927 |
+| Nguyễn Duy Phúc | [phucNguyen611](https://github.com/phucNguyen611) | 276226456 |
 
 Dự án tái lập một phần Thí nghiệm 1 của bài *From Local to Global: A Graph RAG Approach to Query-Focused Summarization* trên bản chép lời podcast tiếng Anh của BenchmarkQED.
 
 ## Nguồn dữ liệu
 
-Dữ liệu podcast đặt trong `data/raw/podcast/`. Tải riêng bằng môi trường ảo bên ngoài dự án:
+Dữ liệu podcast đặt trong `data/raw/podcast/`. Mỗi tệp JSON cần có trường `text` dạng chuỗi; trường `episode` là tùy chọn, nếu thiếu chương trình dùng tên tệp làm tiêu đề. Có thể tải dữ liệu bằng môi trường ảo bên ngoài dự án khi đang ở thư mục gốc repo:
 
 ```powershell
-python -m venv D:\bqed-venv
-D:\bqed-venv\Scripts\python.exe -m pip install benchmark-qed
-D:\bqed-venv\Scripts\benchmark-qed.exe data download podcast D:\graphrag-podcast\data\raw\podcast
+python -m venv "$env:TEMP\bqed-venv"
+& "$env:TEMP\bqed-venv\Scripts\python.exe" -m pip install benchmark-qed
+& "$env:TEMP\bqed-venv\Scripts\benchmark-qed.exe" data download podcast "$PWD\data\raw\podcast"
 ```
 
-Chương trình đọc các tệp JSON có trường `episode` và `text`. Tiền xử lý chuẩn hoá Unicode NFC, khoảng trắng và dấu nháy, đồng thời giữ nhãn người nói và nội dung có nghĩa. Nếu không cài được bộ mã hoá token, dự án ước lượng một token bằng bốn ký tự tiếng Anh và thông báo khi sử dụng.
+Tiền xử lý chuẩn hoá Unicode NFC, khoảng trắng và dấu nháy, đồng thời giữ nhãn người nói và nội dung có nghĩa. Nếu không cài được bộ mã hoá token, dự án ước lượng một token bằng bốn ký tự tiếng Anh và thông báo khi sử dụng.
 
 ## Cài đặt và khởi chạy
 
-Yêu cầu Python 3.15, Docker Desktop và Ollama có `qwen2.5:3b` cùng `bge-m3`.
+Yêu cầu Python 3.15, Docker Desktop và Ollama. Tải hai mô hình cục bộ dự án sử dụng:
+
+```powershell
+ollama pull qwen2.5:3b
+ollama pull bge-m3
+```
+
+Đảm bảo dịch vụ Ollama đang chạy trước khi tạo embedding hoặc khởi chạy ứng dụng.
 
 ```powershell
 python -m venv .venv
@@ -35,13 +55,13 @@ docker compose up -d neo4j
 .\.venv\Scripts\python.exe -m data.src.build_chunks
 ```
 
-`chunks_paper600.jsonl` dùng chunk 600 token, chồng lấn 100 token, làm đầu vào đồ thị và điều kiện SS. `chunks.jsonl` dùng kích thước được chọn cho truy hồi đoạn. Việc chọn kích thước dựa trên Hit@4 và MRR@4, khoảng tin cậy bootstrap và các câu hỏi có đáp án theo khoảng ký tự.
+`chunks_paper600.jsonl` dùng chunk 600 token, chồng lấn 100 token và làm đầu vào cho pipeline đồ thị cũng như điều kiện SS. Việc khảo sát kích thước chunk dựa trên Hit@4, MRR@4, khoảng tin cậy bootstrap và các câu hỏi có đáp án theo khoảng ký tự.
 
 Chạy ứng dụng bằng `.\.venv\Scripts\python.exe -m frontend.app` hoặc `.\.venv\Scripts\waitress-serve.exe frontend.app:app`. Chế độ giả lập để kiểm tra giao diện bật bằng `USE_FAKE_SERVICE=1`.
 
 ## Findings của báo cáo cộng đồng
 
-Mô hình cục bộ có thể tạo từ một đến năm findings cho mỗi cộng đồng. Đây là mức nới so với thiết lập trong bài và cần được tính đến khi diễn giải kết quả.
+Trong cấu hình hiện tại, mô hình cục bộ được yêu cầu tạo từ một đến năm findings cho mỗi cộng đồng. Chưa xác minh được thiết lập này có khác bài báo hay không; cần đối chiếu PDF trước khi kết luận.
 
 ## Neo4j và đánh giá GraphRAG
 
@@ -63,10 +83,3 @@ C0 là cấp cộng đồng thô nhất. Cấp nào không có trong đồ thị
 ```
 
 Lệnh sử dụng câu trả lời đã lưu, Neo4j, `chunks_paper600.jsonl`, số liệu đồ thị và embedding bge-m3 từ Ollama cục bộ. Lệnh không gọi mô hình sinh. Cần Ollama và Neo4j đang chạy. Đầu ra gồm `evaluate/results/compare_cheap.json`, `evaluate/results/compare_cheap.md`, `evaluate/results/qualitative_examples.md`, `evaluate/results/figures/context_tokens.png` và `evaluate/results/figures/entity_mentions.png`. Báo cáo tổng hợp được ghi bằng `python -m evaluate.report` vào `evaluate/results/report.md`. Không diễn giải số lượng thực thể, độ dài hay độ đa dạng embedding như thước đo chất lượng câu trả lời.
-
-## Thành viên
-
-| Họ tên | GitHub ID | Phần phụ trách |
-|---|---|---|
-| Tôn Thất Bảo Văn |  |  |
-| Nguyễn Duy Phúc |  |  |
