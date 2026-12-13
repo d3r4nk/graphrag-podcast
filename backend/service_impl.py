@@ -7,6 +7,7 @@ import ollama
 import httpx
 from neo4j.exceptions import Neo4jError
 
+
 from backend.graphdb import GraphDB
 from backend.service import Answer, ContextItem
 from config import EMBED_MODEL, ENABLE_TS, GEN_MODEL, NUM_CTX, OLLAMA_HOST, SEED
@@ -25,6 +26,26 @@ class GraphRAGService:
     def __init__(self):
         self.db = GraphDB()
         self.client = ollama.Client(host=OLLAMA_HOST, timeout=300)
+    import difflib
+
+    def _load_vocab(self):
+        rows = self.db.execute("MATCH (e:Entity) RETURN e.name AS name")
+        words = set()
+        for r in rows:
+            for w in re.findall(r"[A-Z][a-z]{4,}", r["name"] or ""):
+                words.add(w)
+        self._vocab = sorted(words)
+
+    def _fix_names(self, text: str) -> str:
+        if not hasattr(self, "_vocab"):
+            self._load_vocab()
+        def fix(m):
+            w = m.group(0)
+            if w in self._vocab:
+                return w
+            close = difflib.get_close_matches(w, self._vocab, n=1, cutoff=0.8)
+            return close[0] if close and close[0][:3] == w[:3] else w
+        return re.sub(r"\b[A-Z][a-z]{4,}\b", fix, text)
 
     def available_conditions(self) -> list[str]:
         result = self.db.execute(
@@ -50,7 +71,7 @@ class GraphRAGService:
                 {"role": "system", "content": _SYSTEM},
                 {"role": "user", "content": prompt},
             ],
-            options={"temperature": 0.2, "num_ctx": NUM_CTX},
+            options={"temperature": 0, "seed": SEED, "num_ctx": NUM_CTX},
         )
         return response.message.content.strip()
 
@@ -193,6 +214,7 @@ class GraphRAGService:
                 reports = self._communities(level)
                 text, context, calls, tokens = self._map_reduce(question, reports, "community")
         except (ollama.ResponseError, httpx.HTTPError, Neo4jError, ConnectionError, TimeoutError, OSError) as exc:
+            text = self._fix_names(text) 
             return Answer(
                 condition=condition, question=question, text="", error=str(exc),
                 seconds=time.monotonic() - started,
